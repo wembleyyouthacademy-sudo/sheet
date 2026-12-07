@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>My Sheet</title>
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#fff; --line:#e1e4e8; --grid:#e3e6ea; --head:#f1f3f5; --ink:#1d2129; --muted:#6b7280;
+    --accent:#1a73e8; --accent-ink:#fff; --pend:#fff4c2; --pend-line:#f0b400; --ok:#1e8e3e; --bad:#d93025; --z:1;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:8px 12px;min-height:38px}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  button.good{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+  button.danger{color:var(--bad)}
+  button.ghost{border-color:transparent;background:transparent}
+  button:disabled{opacity:.5;cursor:default}
+  input,select,textarea{font:inherit;font-size:16px;border:1px solid #c9ced6;border-radius:8px;padding:9px 10px;width:100%;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+  .hidden{display:none!important}
+
+  /* login */
+  #login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;width:100%;max-width:360px;box-shadow:0 4px 18px rgba(0,0,0,.05)}
+  .card h1{font-size:20px;margin:0 0 4px}
+  .card p{margin:0 0 18px;color:var(--muted)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+  .err{color:var(--bad);min-height:20px;font-size:13px;margin:4px 0 8px}
+
+  /* app shell */
+  #app{height:100%;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  header .who{font-weight:600;white-space:nowrap}
+  header select{width:auto;max-width:52vw;font-weight:600;padding:7px 8px}
+  header .sp{flex:1}
+  .badge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;font-weight:700;text-align:center;margin-left:4px}
+  .badge.zero{background:#c3c8cf}
+  .tabs{display:flex;gap:4px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  .tabs button{border-radius:999px;padding:5px 12px;min-height:32px;white-space:nowrap;font-size:13px}
+  .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  main{flex:1;min-height:0;position:relative}
+  .view{position:absolute;inset:0;overflow:auto}
+
+  /* grid */
+  .gridbar{position:sticky;left:0;top:0;z-index:6;display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .gridbar .ref{font-weight:700;min-width:44px;color:var(--muted)}
+  .gridbar .fx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:13px;min-height:30px}
+  .gridbar button{min-height:30px;padding:3px 10px}
+  table.grid{table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:calc(13px*var(--z));background:#fff}
+  .grid th,.grid td{border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);height:calc(26px*var(--z));padding:0 calc(6px*var(--z));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}
+  .grid thead th{position:sticky;top:43px;z-index:3;background:var(--head);color:var(--muted);font-weight:500;text-align:center;font-size:calc(12px*var(--z))}
+  .grid th.rn{position:sticky;left:0;z-index:2;background:var(--head);color:var(--muted);font-weight:500;text-align:center;font-size:calc(11px*var(--z));min-width:calc(38px*var(--z));width:calc(38px*var(--z));max-width:none}
+  .grid thead th.rn{z-index:4}
+  .grid td{cursor:cell;position:relative}
+  .grid td.spill{overflow:visible;text-overflow:clip;z-index:1}
+  .grid td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .grid td.fx{color:#174ea6}
+  .grid td.sel{outline:2px solid var(--accent);outline-offset:-2px;z-index:1}
+  .grid td.pend{background:var(--pend)!important;box-shadow:inset 0 0 0 2px var(--pend-line)}
+  .grid td.pend::after{content:"";position:absolute;right:0;top:0;border-style:solid;border-width:0 7px 7px 0;border-color:transparent var(--pend-line) transparent transparent}
+  .grid tr.hl th.rn,.grid th.hl{background:#dde7f7;color:var(--accent)}
+
+  /* bottom sheet / dialog */
+  .scrim{position:fixed;inset:0;background:rgba(15,20,30,.35);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:#fff;width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .16s ease-out}
+  @keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+  @media (min-width:700px){ .scrim{align-items:center} .sheet{border-radius:14px} }
+  .sheet h3{margin:0 0 2px;font-size:17px}
+  .sheet .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+  .sheet .row{display:flex;gap:8px;margin-top:12px}
+  .sheet .row button{flex:1}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin-bottom:10px}
+  .kv div:nth-child(odd){color:var(--muted)}
+  .note{background:#f1f3f5;border-radius:8px;padding:8px 10px;font-size:13px;color:var(--muted);margin-bottom:10px}
+
+  /* lists */
+  .list{max-width:760px;margin:0 auto;padding:12px}
+  .seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+  .seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+  .item .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .item .where{font-weight:600}
+  .item .meta{color:var(--muted);font-size:12px}
+  .item .chg{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;font-size:15px}
+  .item .old{color:var(--muted);text-decoration:line-through}
+  .item .new{font-weight:700;background:var(--pend);padding:1px 6px;border-radius:4px}
+  .item .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .item .acts button{min-height:34px;padding:5px 12px}
+  .pill{font-size:12px;border-radius:999px;padding:2px 8px;font-weight:600;background:#eef0f3;color:var(--muted)}
+  .pill.Pending{background:var(--pend);color:#7a5a00}
+  .pill.Approved,.pill.Admin{background:#e6f4ea;color:var(--ok)}
+  .pill.Rejected{background:#fce8e6;color:var(--bad)}
+  .empty{color:var(--muted);text-align:center;padding:40px 10px}
+  .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}
+  .checks label{display:flex;gap:6px;align-items:center;font-size:14px;padding:3px 0}
+  .checks input{width:auto}
+  .grid tr.ghost td{background:var(--pend);color:#7a5a00;font-style:italic}
+  .grid tr.ghost th.rn{background:var(--pend);color:#7a5a00}
+  .grid tr.ghost{animation:fadein .4s ease}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  #fab{position:fixed;right:18px;bottom:max(18px,env(safe-area-inset-bottom));z-index:30;border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;padding:14px 22px;min-height:52px;box-shadow:0 8px 24px rgba(26,115,232,.35);transition:transform .15s ease}
+  #fab:active{transform:scale(.95)}
+  .stepper{display:flex;align-items:center;gap:10px}
+  .stepper button{width:56px;height:56px;font-size:26px;border-radius:14px;padding:0}
+  .stepper input{text-align:center;font-size:24px;font-weight:700;height:56px}
+  .big{font-size:18px!important;padding:12px!important}
+  .pwbox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;letter-spacing:1px;background:#f1f3f5;border-radius:10px;padding:12px;text-align:center;user-select:all;word-break:break-all}
+  .linefields{display:grid;grid-template-columns:1fr 90px 110px;gap:6px;margin:8px 0}
+  .linefields label{font-size:12px;color:var(--muted)}
+  .linefields input{padding:7px 8px}
+  .tot{font-weight:700;margin:2px 0 8px}
+  .view{transition:opacity .15s ease}
+  #toast{transition:opacity .2s ease}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2129;color:#fff;padding:10px 16px;border-radius:10px;z-index:80;font-size:14px;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+  #loading{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent);background-size:200% 100%;animation:ld 1s linear infinite;z-index:90}
+  @keyframes ld{from{background-position:200% 0}to{background-position:-200% 0}}
+  @media (max-width:600px){ header .who{display:none} .hide-sm{display:none} }
+</style>
+</head>
+<body>
+
+<div id="loading" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+
+<!-- sign in -->
+<div id="login" class="hidden">
+  <form class="card" id="loginForm" autocomplete="on">
+    <h1>Sign in</h1>
+    <p>Use the name and password you were given.</p>
+    <div class="field"><label for="lgName">Name</label><input id="lgName" name="username" autocomplete="username" autocapitalize="words" required></div>
+    <div class="field"><label for="lgPw">Password</label><div style="display:flex;gap:6px"><input id="lgPw" name="password" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><button type="button" id="lgShow" style="min-width:64px">Show</button></div></div>
+    <div class="err" id="lgErr"></div>
+    <button class="primary" style="width:100%" id="lgBtn">Sign in</button>
+  </form>
+</div>
+
+<!-- app -->
+<div id="app" class="hidden">
+  <header>
+    <span class="who" id="who"></span>
+    <select id="tabSelect" aria-label="Tab"></select>
+    <span class="sp"></span>
+    <button id="btnChanges" class="hidden">Changes<span class="badge zero" id="pendBadge">0</span></button>
+    <button id="btnPeople" class="hidden">People</button>
+    <button id="btnMine" class="hidden">My changes</button>
+    <button id="btnOut" class="ghost">Sign out</button>
+  </header>
+  <main>
+    <div class="view" id="gridView">
+      <div class="gridbar">
+        <span class="ref" id="refBox">–</span>
+        <div class="fx" id="fxBox"></div>
+        <button id="zOut" aria-label="Smaller">−</button>
+        <button id="zIn" aria-label="Bigger">+</button>
+        <button id="btnRefresh" aria-label="Refresh">↻</button>
+      </div>
+      <div id="gridHost"></div>
+      <div style="height:90px"></div>
+    </div>
+    <div class="view hidden" id="changesView"><div class="list" id="changesList"></div></div>
+    <div class="view hidden" id="peopleView"><div class="list" id="peopleList"></div></div>
+    <div class="view hidden" id="mineView"><div class="list" id="mineList"></div></div>
+  </main>
+</div>
+
+<button id="fab" class="hidden">+ Add a line</button>
+<div id="modalHost"></div>
+
+<script>
+(function(){
+  'use strict';
+  var API_URL = 'https://script.google.com/macros/s/AKfycbxHr9869mXJpbD-FzDBNfttwKM-QrcuMwZS1iMi0S7kqiIRw0IxkRInYS9wDhQJd8v80w/exec';
+  var TOKEN_KEY = 'ssp_token';
+  var S = { token: localStorage.getItem(TOKEN_KEY), me: null, tab: null, data: null, sel: null, view: 'grid', z: +(localStorage.getItem('ssp_z')||(innerWidth<600?0.8:1)), changesMode:'pending' };
+  var $ = function(id){ return document.getElementById(id); };
+  var isTouch = matchMedia('(pointer:coarse)').matches;
+
+  /* ---------- server calls ---------- */
+  var busy = 0;
+  function call(fn){
+    var args = Array.prototype.slice.call(arguments,1);
+    busy++; $('loading').classList.remove('hidden');
+    return new Promise(function(res, rej){
+      var done = function(){ if(--busy<=0){ busy=0; $('loading').classList.add('hidden'); } };
+      var fail=function(msg){
+        done();
+        if (String(msg).indexOf('SIGNED_OUT')>=0){ signedOut(); rej(new Error('Please sign in again.')); return; }
+        rej(new Error(String(msg).replace(/^Exception:\s*/,'').replace(/^Error:\s*/,'')));
+      };
+      fetch(API_URL, { method:'POST', credentials:'omit', redirect:'follow', cache:'no-store',
+        headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({fn:fn, args:args}) })
+        .then(function(r){ return r.json(); })
+        .then(function(j){ if(j && j.ok){ done(); res(j.result); } else fail((j&&j.error)||'Something went wrong.'); })
+        .catch(function(){ fail('Can\'t reach the sheet. Check your internet and try again.'); });
+    });
+  }
+  function toast(msg, ms){
+    var t=$('toast'); t.textContent=msg; t.classList.remove('hidden');
+    clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.add('hidden');}, ms||2600);
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function colName(c){ var s=''; c++; while(c>0){ var m=(c-1)%26; s=String.fromCharCode(65+m)+s; c=Math.floor((c-1)/26);} return s; }
+  function a1(r,c){ return colName(c)+(r+1); }
+  function parseA1(ref){ var m=/^([A-Z]+)(\d+)$/.exec(ref); if(!m) return null; var c=0; for(var i=0;i<m[1].length;i++) c=c*26+(m[1].charCodeAt(i)-64); return {r:+m[2]-1,c:c-1}; }
+
+  /* ---------- sign in ---------- */
+  function showLogin(){ $('fab').classList.add('hidden'); $('app').classList.add('hidden'); $('login').classList.remove('hidden'); setTimeout(function(){ $('lgName').focus(); },50); }
+  function signedOut(){ localStorage.removeItem(TOKEN_KEY); S.token=null; S.me=null; closeModal(); showLogin(); }
+  $('loginForm').addEventListener('submit', function(e){
+    e.preventDefault(); $('lgErr').textContent=''; $('lgBtn').disabled=true;
+    call('apiLogin', $('lgName').value, $('lgPw').value).then(function(r){
+      S.token=r.token; localStorage.setItem(TOKEN_KEY, r.token); $('lgPw').value=''; start(r.me);
+    }).catch(function(err){ $('lgErr').textContent=err.message; }).then(function(){ $('lgBtn').disabled=false; });
+  });
+  $('fab').onclick=function(){ addLineDialog(); };
+  $('lgShow').onclick=function(){ var i=$('lgPw'); i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'Show':'Hide'; };
+  $('btnOut').onclick=function(){ $('fab').classList.add('hidden'); call('apiLogout', S.token).catch(function(){}); signedOut(); };
+
+  function start(me){
+    S.me=me;
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    $('who').textContent = me.name + (me.admin?' (admin)':'');
+    $('btnChanges').classList.toggle('hidden', !me.admin);
+    $('btnPeople').classList.toggle('hidden', !me.admin);
+    $('btnMine').classList.toggle('hidden', me.admin);
+    fillTabs();
+    updateBadge();
+    if (!me.tabs.length){ $('gridHost').innerHTML='<div class="empty">No tab has been shared with you yet. Ask the admin.</div>'; return; }
+    var saved = localStorage.getItem('ssp_tab');
+    openTab(me.tabs.indexOf(saved)>=0 ? saved : me.tabs[0]);
+    if (me.admin && me.pending) toast(me.pending+' change'+(me.pending>1?'s':'')+' waiting for you');
+  }
+  function fillTabs(){
+    var sel=$('tabSelect'), me=S.me, cnt=me.pendingByTab||{};
+    sel.innerHTML = me.tabs.map(function(t){ return '<option value="'+esc(t)+'">'+esc(t)+(cnt[t]?'  ('+cnt[t]+' pending)':'')+'</option>'; }).join('');
+    sel.classList.toggle('hidden', me.tabs.length<2 && !me.admin);
+    if (me.tabs.length<2 && !me.admin){ $('who').style.display='inline'; $('who').textContent = me.name + ' · ' + (me.tabs[0]||''); }
+    if (S.tab) sel.value=S.tab;
+  }
+  $('tabSelect').onchange=function(){ openTab(this.value); };
+  function updateBadge(){
+    if(!S.me||!S.me.admin) return;
+    var b=$('pendBadge'); b.textContent=S.me.pending||0; b.classList.toggle('zero', !S.me.pending);
+  }
+  function refreshMe(){ return call('apiMe', S.token).then(function(me){ S.me=me; fillTabs(); updateBadge(); }); }
+
+  /* ---------- views ---------- */
+  function setView(v){
+    S.view=v;
+    ['grid','changes','people','mine'].forEach(function(n){ $(n+'View').classList.toggle('hidden', n!==v); });
+    $('btnChanges').classList.toggle('primary', v==='changes');
+    $('btnPeople').classList.toggle('primary', v==='people');
+    $('btnMine').classList.toggle('primary', v==='mine');
+    $('fab').classList.toggle('hidden', v!=='grid' || !S.me || !S.me.tabs.length);
+  }
+  $('btnChanges').onclick=function(){ if(S.view==='changes'){ setView('grid'); return;} setView('changes'); loadChanges(); };
+  $('btnPeople').onclick=function(){ if(S.view==='people'){ setView('grid'); return;} setView('people'); loadPeople(); };
+  $('btnMine').onclick=function(){ if(S.view==='mine'){ setView('grid'); return;} setView('mine'); renderMine(); };
+
+  /* ---------- grid ---------- */
+  function openTab(tab){
+    S.tab=tab; localStorage.setItem('ssp_tab', tab); $('tabSelect').value=tab; setView('grid');
+    $('gridHost').innerHTML='<div class="empty">Loading…</div>';
+    return call('apiGetTab', S.token, tab).then(function(d){ S.data=d; S.sel=null; renderGrid(); scrollToLatest(); }).catch(function(e){ $('gridHost').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+  }
+  function scrollToLatest(){
+    var L=S.data&&S.data.layout; if(!L) return;
+    var tr=$('gridHost').querySelector('tr[data-r="'+Math.max(0,L.anchor-1)+'"]'); if(!tr) return;
+    var v=$('gridView'); v.scrollTop=Math.max(0, tr.offsetTop - v.clientHeight*0.55);
+    var td=tr.children[L.item]; if(td) v.scrollLeft=Math.max(0, td.offsetLeft - Math.round(38*S.z) - 8);
+  }
+  function reloadTab(){ var keep=S.sel; return call('apiGetTab', S.token, S.tab).then(function(d){ S.data=d; renderGrid(); if(keep) select(keep.r, keep.c, true); }); }
+  $('btnRefresh').onclick=function(){ reloadTab().then(function(){ if(S.me.admin) refreshMe(); toast('Up to date'); }).catch(function(e){toast(e.message);}); };
+  function applyZoom(){ document.documentElement.style.setProperty('--z', S.z); localStorage.setItem('ssp_z', S.z); }
+  $('zIn').onclick=function(){ S.z=Math.min(1.8, +(S.z+0.15).toFixed(2)); applyZoom(); renderGrid(); };
+  $('zOut').onclick=function(){ S.z=Math.max(0.6, +(S.z-0.15).toFixed(2)); applyZoom(); renderGrid(); };
+  applyZoom();
+
+  function pendingMap(){ var m={}; (S.data.pending||[]).forEach(function(p){ m[p.cell]=p; }); return m; }
+  var NUMRE=/^[\s(]*[-+]?[£$€]?\s?[\d,]*\.?\d+%?[)\s]*$/;
+
+  function renderGrid(){
+    var d=S.data; if(!d) return;
+    var pm=pendingMap();
+    var rows=d.values.length, cols=d.values[0].length;
+    var h=[];
+    var cw=[], tot=Math.round(38*S.z);
+    for(var c=0;c<cols;c++){ var w=Math.round(Math.max(46, Math.min(320, d.widths[c]||100))*S.z); cw.push(w); tot+=w; }
+    h.push('<table class="grid" style="width:'+tot+'px"><colgroup><col style="width:'+Math.round(38*S.z)+'px">');
+    for(c=0;c<cols;c++) h.push('<col style="width:'+cw[c]+'px">');
+    h.push('</colgroup><thead><tr><th class="rn"></th>');
+    for(c=0;c<cols;c++) h.push('<th data-h="'+c+'">'+colName(c)+'</th>');
+    h.push('</tr></thead><tbody>');
+    for(var r=0;r<rows;r++){
+      h.push('<tr data-r="'+r+'"><th class="rn">'+(r+1)+'</th>');
+      for(c=0;c<cols;c++){
+        var ref=a1(r,c), p=pm[ref], v=p? p.asked : d.values[r][c], f=d.formulas[r][c];
+        var cls=[], st=[];
+        var isNum=NUMRE.test(v);
+        if(isNum) cls.push('num');
+        else if(v && c+1<cols && !d.values[r][c+1] && !d.formulas[r][c+1] && !pm[a1(r,c+1)]) cls.push('spill');
+        if(f) cls.push('fx');
+        if(p) cls.push('pend');
+        var bg=d.bg[r][c]; if(bg && bg!=='#ffffff' && !p) st.push('background:'+bg);
+        var fc=d.color[r][c]; if(fc && fc!=='#000000' && !f) st.push('color:'+fc);
+        if(d.bold[r][c]==='bold') st.push('font-weight:700');
+        var al=d.align[r][c]; if(al && /center|right|left/.test(al)) st.push('text-align:'+al.replace('general-',''));
+        h.push('<td data-c="'+c+'"'+(cls.length?' class="'+cls.join(' ')+'"':'')+(st.length?' style="'+st.join(';')+'"':'')+'>'+esc(v)+'</td>');
+      }
+      h.push('</tr>');
+      if (d.layout && r===d.layout.anchor-1) ghostRows(h, cols);
+    }
+    h.push('</tbody></table>');
+    $('gridHost').innerHTML=h.join('');
+    if(S.sel) select(S.sel.r,S.sel.c,true); else { $('refBox').textContent='–'; $('fxBox').textContent = S.me.admin ? 'Tap a cell to edit it.' : 'Tap a box to change it, or Add a line below.'; }
+  }
+  function ghostRows(h, cols){
+    var L=S.data.layout;
+    (S.data.pending||[]).forEach(function(p){
+      if(!p.data || p.data.type!=='line') return;
+      h.push('<tr class="ghost" data-line="'+esc(p.id)+'"><th class="rn">+</th>');
+      for(var c=0;c<cols;c++){
+        var t='';
+        if(c===L.item-1) t=p.data.item; else if(c===L.qty-1) t=p.data.qty; else if(c===L.price-1) t=S.me.admin?'tap to price':'waiting';
+        h.push('<td'+(c===L.qty-1?' class="num"':'')+'>'+esc(t)+'</td>');
+      }
+      h.push('</tr>');
+    });
+  }
+  function cellEl(r,c){ var tr=$('gridHost').querySelector('tr[data-r="'+r+'"]'); return tr? tr.children[c+1] : null; }
+  function select(r,c,noScroll){
+    var d=S.data; if(!d) return;
+    r=Math.max(0,Math.min(d.values.length-1,r)); c=Math.max(0,Math.min(d.values[0].length-1,c));
+    var host=$('gridHost');
+    var old=host.querySelector('td.sel'); if(old) old.classList.remove('sel');
+    host.querySelectorAll('.hl').forEach(function(x){x.classList.remove('hl');});
+    S.sel={r:r,c:c};
+    var el=cellEl(r,c); if(!el) return;
+    el.classList.add('sel'); el.parentNode.classList.add('hl');
+    var th=host.querySelector('th[data-h="'+c+'"]'); if(th) th.classList.add('hl');
+    var ref=a1(r,c), p=pendingMap()[ref], f=d.formulas[r][c];
+    $('refBox').textContent=ref;
+    $('fxBox').textContent = p ? ('Waiting for approval: '+p.asked+'  (was '+(p.before||'empty')+')') : (S.me.admin && f ? f : d.values[r][c]);
+    if(!noScroll) el.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  $('gridHost').addEventListener('click', function(e){
+    var td=e.target.closest('td'); if(!td) return;
+    var gl=td.parentNode.getAttribute('data-line');
+    if(gl){ var pl=(S.data.pending||[]).filter(function(x){return x.id===gl;})[0]; if(!pl) return;
+      if(S.me.admin){ lineDialog(pl, function(msg){ toast(msg); refreshMe(); reloadTab(); }); }
+      else toast('Waiting for approval: '+pl.data.item+' x '+pl.data.qty);
+      return; }
+    var r=+td.parentNode.getAttribute('data-r'), c=+td.getAttribute('data-c');
+    var same = S.sel && S.sel.r===r && S.sel.c===c;
+    select(r,c,true);
+    if(isTouch || same) openEditor(r,c);
+  });
+  $('gridHost').addEventListener('dblclick', function(e){ var td=e.target.closest('td'); if(!td || td.parentNode.getAttribute('data-line')) return; openEditor(+td.parentNode.getAttribute('data-r'), +td.getAttribute('data-c')); });
+  document.addEventListener('keydown', function(e){
+    if(S.view!=='grid' || !S.sel || $('modalHost').firstChild || $('app').classList.contains('hidden')) return;
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA') return;
+    var k=e.key, r=S.sel.r, c=S.sel.c;
+    if(k==='ArrowUp'){select(r-1,c);e.preventDefault();}
+    else if(k==='ArrowDown'){select(r+1,c);e.preventDefault();}
+    else if(k==='ArrowLeft'){select(r,c-1);e.preventDefault();}
+    else if(k==='ArrowRight'||k==='Tab'){select(r,c+1);e.preventDefault();}
+    else if(k==='Enter'||k==='F2'){openEditor(r,c);e.preventDefault();}
+    else if(k.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey){ openEditor(r,c,k); e.preventDefault(); }
+  });
+
+  /* ---------- modal ---------- */
+  function modal(html, onReady){
+    var host=$('modalHost');
+    host.innerHTML='<div class="scrim"><div class="sheet" role="dialog" aria-modal="true">'+html+'</div></div>';
+    var scrim=host.firstChild;
+    scrim.addEventListener('mousedown', function(e){ if(e.target===scrim) closeModal(); });
+    scrim.addEventListener('keydown', function(e){ if(e.key==='Escape') closeModal(); });
+    if(onReady) onReady(scrim.firstChild);
+  }
+  function closeModal(){ $('modalHost').innerHTML=''; }
+
+  function openEditor(r,c,firstKey){
+    var d=S.data, ref=a1(r,c), cur=d.values[r][c], f=d.formulas[r][c], p=pendingMap()[ref], admin=S.me.admin;
+    var label = S.tab+' · '+ref;
+    if(!admin && f){
+      modal('<h3>'+esc(label)+'</h3><div class="sub">This cell is worked out automatically.</div>'+
+        '<div class="kv"><div>Shows</div><div><b>'+esc(cur)+'</b></div></div>'+
+        '<div class="note">It updates by itself when the numbers it uses change, so it can\'t be typed over.</div>'+
+        '<div class="row"><button data-x="close">OK</button></div>', function(m){ m.querySelector('[data-x=close]').onclick=closeModal; });
+      return;
+    }
+    var start = firstKey!=null ? firstKey : (p ? p.asked : (admin && f ? f : cur));
+    var info='';
+    if(p) info+='<div class="note">Waiting for approval'+(admin?' from '+esc(p.who):'')+': <b>'+esc(p.asked)+'</b> (was '+esc(p.before||'empty')+')</div>';
+    if(admin && f) info+='<div class="note">This cell has a formula. Typing a plain value replaces it.</div>';
+    modal('<h3>'+esc(label)+'</h3><div class="sub">'+(admin?'Your edit saves straight away.':'Your change is sent to the admin to approve.')+'</div>'+
+      '<div class="kv"><div>Now</div><div><b>'+esc(cur||'(empty)')+'</b></div></div>'+ info +
+      '<input id="edVal" autocomplete="off" enterkeyhint="done">'+
+      '<div class="err" id="edErr"></div>'+
+      '<div class="row">'+(p&&admin?'<button data-x="rev">Review change</button>':'')+'<button data-x="close">Cancel</button><button class="primary" data-x="save">'+(admin?'Save':'Send for approval')+'</button></div>',
+      function(m){
+        var inp=m.querySelector('#edVal'); inp.value=start;
+        setTimeout(function(){ inp.focus(); if(firstKey==null) inp.select(); else { var n=inp.value.length; inp.setSelectionRange(n,n);} }, 30);
+        m.querySelector('[data-x=close]').onclick=closeModal;
+        var rv=m.querySelector('[data-x=rev]'); if(rv) rv.onclick=function(){ closeModal(); setView('changes'); S.changesMode='pending'; loadChanges(); };
+        var save=m.querySelector('[data-x=save]');
+        var go=function(){
+          if(inp.value===String(p?p.asked:(admin&&f?f:cur))){ closeModal(); return; }
+          save.disabled=true;
+          call('apiEdit', S.token, S.tab, ref, inp.value).then(function(res){
+            closeModal(); toast(res.direct?'Saved':'Sent to the admin for approval');
+            return reloadTab().then(function(){ select(Math.min(r+1, S.data.values.length-1), c, isTouch); if(admin) refreshMe(); });
+          }).catch(function(e){ save.disabled=false; m.querySelector('#edErr').textContent=e.message; });
+        };
+        save.onclick=go;
+        inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } });
+      });
+  }
+
+  /* ---------- add a line ---------- */
+  function addLineDialog(){
+    var items=(S.data&&S.data.items)||[];
+    modal('<h3>Add a line</h3><div class="sub">'+(S.me.admin?'It goes straight under the last line in '+esc(S.tab)+'.':'Just what it is and how many. The price gets added when it\'s approved.')+'</div>'+
+      '<div class="field"><label for="alItem">What is it?</label><input id="alItem" class="big" list="alList" autocomplete="off" autocapitalize="characters" placeholder="e.g. HALL OF FAME"><datalist id="alList">'+
+        items.map(function(i){return '<option value="'+esc(i)+'">';}).join('')+'</datalist></div>'+
+      '<div class="field"><label>How many?</label><div class="stepper"><button type="button" data-x="minus" aria-label="One less">−</button><input id="alQty" inputmode="numeric" value="1"><button type="button" data-x="plus" aria-label="One more">+</button></div></div>'+
+      '<div class="err" id="alErr"></div>'+
+      '<div class="row"><button data-x="close">Cancel</button><button class="primary" data-x="ok">'+(S.me.admin?'Add':'Send')+'</button></div>', function(m){
+        var it=m.querySelector('#alItem'), q=m.querySelector('#alQty');
+        setTimeout(function(){ it.focus(); },60);
+        m.querySelector('[data-x=minus]').onclick=function(){ q.value=Math.max(1,(parseInt(q.value,10)||1)-1); };
+        m.querySelector('[data-x=plus]').onclick=function(){ q.value=(parseInt(q.value,10)||0)+1; };
+        m.querySelector('[data-x=close]').onclick=closeModal;
+        var ok=m.querySelector('[data-x=ok]');
+        var go=function(){ ok.disabled=true;
+          call('apiAddLine', S.token, S.tab, it.value, q.value).then(function(r){ closeModal(); toast(r.direct?'Added':'Sent. You\'ll see it in yellow until it\'s approved.'); if(S.me.admin) refreshMe(); return reloadTab().then(scrollToLatest); })
+            .catch(function(e){ ok.disabled=false; m.querySelector('#alErr').textContent=e.message; }); };
+        ok.onclick=go;
+        it.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); q.focus(); q.select(); } });
+        q.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } });
+      });
+  }
+  function money(n){ return (Math.round(n*100)/100).toLocaleString(); }
+  function lineDialog(c, after){
+    modal('<h3>'+esc(c.who)+' added a line</h3><div class="sub">'+esc(c.tab)+' · '+esc(c.when)+'. Put the price in and it goes under their last line with the total worked out.</div>'+
+      '<div class="linefields"><div><label>Item</label><input id="lnItem"></div><div><label>Qty</label><input id="lnQty" inputmode="decimal"></div><div><label>Price each</label><input id="lnPrice" inputmode="decimal" placeholder="price"></div></div>'+
+      '<div class="tot" id="lnTot"></div><div class="err" id="lnErr"></div>'+
+      '<div class="row"><button class="danger" data-x="rej">Reject</button><button data-x="close">Later</button><button class="good" data-x="ok">Approve</button></div>', function(m){
+        var I=m.querySelector('#lnItem'), Q=m.querySelector('#lnQty'), P=m.querySelector('#lnPrice'), T=m.querySelector('#lnTot');
+        I.value=c.data.item; Q.value=c.data.qty; P.value=c.suggest!==undefined && c.suggest!==''?c.suggest:'';
+        var upd=function(){ var q=parseFloat(Q.value), p=parseFloat(String(P.value).replace(/[£$€,]/g,'')); T.textContent = (q>0 && !isNaN(p)) ? ('Total: '+money(q*p)) : 'No price yet. You can still approve and add it later.'; };
+        [Q,P].forEach(function(x){ x.addEventListener('input',upd); }); upd();
+        setTimeout(function(){ P.focus(); P.select(); },60);
+        m.querySelector('[data-x=close]').onclick=closeModal;
+        m.querySelector('[data-x=rej]').onclick=function(){ closeModal(); rejectDialog(c, after); };
+        var ok=m.querySelector('[data-x=ok]');
+        var go=function(){ ok.disabled=true;
+          call('apiReview', S.token, c.id, 'approve', {item:I.value, qty:Q.value, price:P.value}).then(function(){ closeModal(); after('Added to '+c.tab); })
+            .catch(function(e){ ok.disabled=false; m.querySelector('#lnErr').textContent=e.message; }); };
+        ok.onclick=go;
+        P.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } });
+      });
+  }
+
+  /* ---------- my changes (person) ---------- */
+  function renderMine(){
+    var list=(S.data&&S.data.mine)||[], h=['<h3 style="margin:4px 0 12px">My changes on '+esc(S.tab||'')+'</h3>'];
+    if(!list.length) h.push('<div class="empty">Nothing yet. Tap any cell in your sheet to change it.</div>');
+    list.forEach(function(c){
+      var isLine=c.data&&c.data.type==='line';
+      h.push('<div class="item"><div class="top"><span class="where">'+(isLine?'New line':esc(c.cell))+'</span><span class="pill '+esc(c.status.split(' ')[0])+'">'+esc(c.status)+'</span></div>'+
+        '<div class="chg">'+(isLine?'':'<span class="old">'+esc(c.before||'empty')+'</span>→')+'<span class="new">'+esc(c.asked)+'</span>'+
+        (c.final && c.final!==c.asked ? '<span>admin set it to <b>'+esc(c.final)+'</b></span>':'')+'</div>'+
+        '<div class="meta">'+esc(c.when)+(c.note && c.status==='Rejected'?' · '+esc(c.note):'')+'</div>'+
+        (c.status==='Pending'?'<div class="acts" style="margin-top:8px"><button data-cancel="'+esc(c.id)+'">Cancel this change</button></div>':'')+'</div>');
+    });
+    $('mineList').innerHTML=h.join('');
+    $('mineList').querySelectorAll('[data-cancel]').forEach(function(b){
+      b.onclick=function(){ b.disabled=true; call('apiCancelMine', S.token, b.getAttribute('data-cancel')).then(function(){ toast('Cancelled'); return reloadTab(); }).then(renderMine).catch(function(e){ b.disabled=false; toast(e.message); }); };
+    });
+  }
+
+  /* ---------- admin: changes ---------- */
+  function loadChanges(){
+    $('changesList').innerHTML='<div class="empty">Loading…</div>';
+    return call('apiChanges', S.token, S.changesMode).then(renderChanges).catch(function(e){ $('changesList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+  }
+  function renderChanges(list){
+    var pend=S.changesMode==='pending';
+    var h=['<div class="seg"><button data-m="pending" class="'+(pend?'on':'')+'">Waiting</button><button data-m="history" class="'+(!pend?'on':'')+'">History</button>'+
+      '<span style="flex:1"></span>'+(pend&&list.length>1?'<button class="good" id="apAll">Approve all '+list.length+'</button>':'')+'<button data-x="back">Back to sheet</button></div>'];
+    if(!list.length) h.push('<div class="empty">'+(pend?'Nothing waiting. All caught up.':'No history yet.')+'</div>');
+    list.forEach(function(c){
+      var st=c.status;
+      if(c.data && c.data.type==='line'){
+        h.push('<div class="item"><div class="top"><span><span class="where">'+esc(c.who)+'</span> added a line · <a href="#" data-go="'+esc(c.tab)+'|">'+esc(c.tab)+'</a></span>'+
+          '<span class="meta">'+esc(c.when)+(pend?'':' · <span class="pill '+esc(st.split(' ')[0])+'">'+esc(st)+'</span>')+'</span></div>'+
+          '<div class="chg"><span class="new">'+esc(c.data.item)+' × '+esc(c.data.qty)+'</span>'+(!pend&&c.final?'<span>→ '+esc(c.final)+'</span>':'')+
+          (pend && c.suggest!==undefined && c.suggest!==''?'<span class="meta">last price '+esc(c.suggest)+'</span>':'')+'</div>'+
+          (pend?'<div class="acts"><button class="good" data-line="'+esc(c.id)+'">Price &amp; approve</button><button class="danger" data-rj="'+esc(c.id)+'">Reject</button></div>':'')+'</div>');
+        return;
+      }
+      h.push('<div class="item"><div class="top"><span><span class="where">'+esc(c.who)+'</span> · <a href="#" data-go="'+esc(c.tab)+'|'+esc(c.cell)+'">'+esc(c.tab)+' '+esc(c.cell)+'</a></span>'+
+        '<span class="meta">'+esc(c.when)+(pend?'':' · <span class="pill '+esc(st.split(' ')[0])+'">'+esc(st)+'</span>')+'</span></div>'+
+        '<div class="chg"><span class="old">'+esc(c.before||'empty')+'</span>→<span class="new">'+esc(c.asked)+'</span>'+
+        (!pend && c.final && c.final!==c.asked?'<span>set to <b>'+esc(c.final)+'</b></span>':'')+'</div>'+
+        (pend && c.current!==c.before ? '<div class="note">Heads up: this cell now shows "'+esc(c.current)+'", it changed since they asked.</div>':'')+
+        (!pend && c.note ? '<div class="meta">'+esc(c.note)+'</div>':'')+
+        (pend?'<div class="acts"><button class="good" data-ap="'+esc(c.id)+'">Approve</button><button data-fix="'+esc(c.id)+'">Fix &amp; approve</button><button class="danger" data-rj="'+esc(c.id)+'">Reject</button></div>':'')+
+        '</div>');
+    });
+    var L=$('changesList'); L.innerHTML=h.join('');
+    L.querySelectorAll('[data-m]').forEach(function(b){ b.onclick=function(){ S.changesMode=b.getAttribute('data-m'); loadChanges(); }; });
+    L.querySelector('[data-x=back]').onclick=function(){ setView('grid'); reloadTab(); };
+    var byId={}; list.forEach(function(c){ byId[c.id]=c; });
+    var after=function(msg){ toast(msg); refreshMe(); loadChanges(); };
+    L.querySelectorAll('[data-ap]').forEach(function(b){ b.onclick=function(){ b.disabled=true; call('apiReview', S.token, b.getAttribute('data-ap'), 'approve').then(function(){ after('Approved'); }).catch(function(e){ b.disabled=false; toast(e.message); }); }; });
+    L.querySelectorAll('[data-line]').forEach(function(b){ b.onclick=function(){ lineDialog(byId[b.getAttribute('data-line')], after); }; });
+    L.querySelectorAll('[data-fix]').forEach(function(b){ b.onclick=function(){ fixDialog(byId[b.getAttribute('data-fix')], after); }; });
+    L.querySelectorAll('[data-rj]').forEach(function(b){ b.onclick=function(){ rejectDialog(byId[b.getAttribute('data-rj')], after); }; });
+    L.querySelectorAll('[data-go]').forEach(function(a){ a.onclick=function(e){ e.preventDefault(); var p=a.getAttribute('data-go').split('|'); openTab(p[0]).then(function(){ var x=parseA1(p[1]||''); if(x) select(x.r,x.c); }); }; });
+    var all=$('apAll'); if(all) all.onclick=function(){ all.disabled=true; call('apiApproveAll', S.token, list.map(function(c){return c.id;})).then(function(r){ after('Approved '+r.done+(r.failed.length?' ('+r.failed.length+' failed)':'')); }).catch(function(e){ all.disabled=false; toast(e.message); }); };
+  }
+  function fixDialog(c, after){
+    modal('<h3>Fix '+esc(c.tab)+' '+esc(c.cell)+'</h3><div class="sub">'+esc(c.who)+' asked for <b>'+esc(c.asked)+'</b>. Type the right value and it will be saved.</div>'+
+      '<input id="fxVal" autocomplete="off"><input id="fxNote" placeholder="Note for them (optional)" style="margin-top:8px"><div class="err" id="fxErr"></div>'+
+      '<div class="row"><button data-x="close">Cancel</button><button class="primary" data-x="ok">Save &amp; approve</button></div>', function(m){
+        var i=m.querySelector('#fxVal'); i.value=c.asked; setTimeout(function(){i.focus(); i.select();},30);
+        m.querySelector('[data-x=close]').onclick=closeModal;
+        m.querySelector('[data-x=ok]').onclick=function(){ var b=this; b.disabled=true;
+          call('apiReview', S.token, c.id, 'approve', i.value, m.querySelector('#fxNote').value).then(function(){ closeModal(); after('Fixed and approved'); }).catch(function(e){ b.disabled=false; m.querySelector('#fxErr').textContent=e.message; }); };
+      });
+  }
+  function rejectDialog(c, after){
+    modal('<h3>Reject change?</h3><div class="sub">'+esc(c.who)+' wanted '+esc(c.tab)+' '+esc(c.cell)+' to be <b>'+esc(c.asked)+'</b>. The sheet stays as it is.</div>'+
+      '<input id="rjNote" placeholder="Reason (optional, they will see it)"><div class="err" id="rjErr"></div>'+
+      '<div class="row"><button data-x="close">Cancel</button><button class="primary" style="background:var(--bad);border-color:var(--bad)" data-x="ok">Reject</button></div>', function(m){
+        m.querySelector('[data-x=close]').onclick=closeModal;
+        m.querySelector('[data-x=ok]').onclick=function(){ var b=this; b.disabled=true;
+          call('apiReview', S.token, c.id, 'reject', null, m.querySelector('#rjNote').value).then(function(){ closeModal(); after('Rejected'); }).catch(function(e){ b.disabled=false; m.querySelector('#rjErr').textContent=e.message; }); };
+      });
+  }
+
+  /* ---------- admin: people ---------- */
+  var PEOPLE=null;
+  function loadPeople(){
+    $('peopleList').innerHTML='<div class="empty">Loading…</div>';
+    return call('apiPeople', S.token).then(function(r){ PEOPLE=r; renderPeople(); }).catch(function(e){ $('peopleList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+  }
+  function renderPeople(){
+    var h=['<div class="seg"><h3 style="margin:0;flex:1">People</h3><button class="primary" id="addP">+ Add person</button><button data-x="back">Back to sheet</button></div>',
+      '<div class="note">Each person signs in with their name and password and only sees the tabs you tick. Passwords are stored scrambled, so nobody (not even you) can read them back. If someone forgets theirs, tap Edit and make a new one.</div>'];
+    PEOPLE.people.forEach(function(p,i){
+      h.push('<div class="item"><div class="top"><span class="where">'+esc(p.name)+(p.admin?' <span class="pill Approved">admin</span>':'')+'</span>'+
+        '<span class="acts"><button data-ed="'+i+'">Edit</button></span></div>'+
+        '<div class="meta" style="margin-top:4px">Sees: '+esc(p.admin||p.tabs.indexOf('*')>=0?'everything':(p.tabs.join(', ')||'nothing yet'))+'</div></div>');
+    });
+    var L=$('peopleList'); L.innerHTML=h.join('');
+    L.querySelector('[data-x=back]').onclick=function(){ setView('grid'); };
+    $('addP').onclick=function(){ personDialog({name:'',tabs:[],admin:false}); };
+    L.querySelectorAll('[data-ed]').forEach(function(b){ b.onclick=function(){ personDialog(PEOPLE.people[+b.getAttribute('data-ed')]); }; });
+  }
+  function showPassword(name, pw){
+    modal('<h3>'+esc(name)+'\'s password</h3><div class="sub">Copy it now and send it to them privately. It won\'t be shown again.</div>'+
+      '<div class="pwbox" id="pwShow">'+esc(pw)+'</div>'+
+      '<div class="row"><button data-x="copy">Copy</button><button class="primary" data-x="close">Done</button></div>', function(m){
+        m.querySelector('[data-x=close]').onclick=function(){ closeModal(); loadPeople(); };
+        m.querySelector('[data-x=copy]').onclick=function(){
+          var b=this, done=function(){ b.textContent='Copied'; };
+          if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pw).then(done, function(){ selectPw(); });
+          else selectPw();
+        };
+        function selectPw(){ var r=document.createRange(); r.selectNodeContents(m.querySelector('#pwShow')); var sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); try{ document.execCommand('copy'); m.querySelector('[data-x=copy]').textContent='Copied'; }catch(e){} }
+      });
+  }
+  function personDialog(p){
+    var tabs=PEOPLE.tabs, has=function(t){ return p.tabs.some(function(x){return x.toLowerCase()===t.toLowerCase();}); };
+    modal('<h3>'+(p.row?'Edit '+esc(p.name):'Add person')+'</h3><div class="sub">'+(p.row?'Change what they see, or give them a new password.':'A long, random password is made for them when you save.')+'</div>'+
+      '<div class="field"><label>Name they sign in with</label><input id="pName"></div>'+
+      (p.row?'<div class="field"><label><input type="checkbox" id="pReset" style="width:auto"> Make a new password (their old one stops working)</label></div>':'')+
+      '<div class="field"><label><input type="checkbox" id="pAdm" style="width:auto"> Admin (sees everything, approves changes)</label></div>'+
+      '<div class="field" id="pTabsF"><label>Tabs they can see</label><div class="checks">'+
+        tabs.map(function(t,i){ return '<label><input type="checkbox" data-t="'+i+'"'+(has(t)?' checked':'')+'>'+esc(t)+'</label>'; }).join('')+'</div></div>'+
+      '<div class="err" id="pErr"></div>'+
+      '<div class="row">'+(p.row?'<button class="danger" data-x="del">Remove</button>':'')+'<button data-x="close">Cancel</button><button class="primary" data-x="ok">Save</button></div>', function(m){
+        m.querySelector('#pName').value=p.name; m.querySelector('#pAdm').checked=!!p.admin;
+        var syncAdm=function(){ m.querySelector('#pTabsF').style.display=m.querySelector('#pAdm').checked?'none':''; }; syncAdm();
+        m.querySelector('#pAdm').onchange=syncAdm;
+        m.querySelector('[data-x=close]').onclick=closeModal;
+        var err=function(e){ m.querySelector('#pErr').textContent=e.message; };
+        var del=m.querySelector('[data-x=del]'); if(del) del.onclick=function(){
+          if(del.getAttribute('data-sure')){ call('apiDeletePerson', S.token, p.row).then(function(){ closeModal(); toast('Removed'); loadPeople(); }).catch(err); }
+          else { del.setAttribute('data-sure','1'); del.textContent='Tap again to remove'; }
+        };
+        m.querySelector('[data-x=ok]').onclick=function(){ var b=this;
+          var chosen=[]; m.querySelectorAll('[data-t]').forEach(function(x){ if(x.checked) chosen.push(tabs[+x.getAttribute('data-t')]); });
+          var adm=m.querySelector('#pAdm').checked, rs=m.querySelector('#pReset');
+          b.disabled=true;
+          call('apiSavePerson', S.token, {row:p.row||null, name:m.querySelector('#pName').value, tabs: adm?['*']:chosen, admin:adm, newPassword: (rs&&rs.checked)?'auto':''})
+            .then(function(r){ if(r.password) showPassword(r.name, r.password); else { closeModal(); toast('Saved'); loadPeople(); } })
+            .catch(function(e){ b.disabled=false; err(e); });
+        };
+      });
+  }
+
+  /* ---------- boot ---------- */
+  if(S.token){ call('apiMe', S.token).then(start).catch(function(){ showLogin(); }); }
+  else showLogin();
+})();
+</script>
+</body>
+</html>
