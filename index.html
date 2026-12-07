@@ -203,7 +203,7 @@
     <div class="tabpick" id="tabPick"><select id="tabSelect" aria-label="Tab"></select><svg width="16" height="16"><use href="#i-down"/></svg></div>
     <div class="tabname hidden" id="tabName"></div>
     <span class="sp"></span>
-    <div class="sync" id="sync" title="All changes saved"><i></i><span id="syncTxt">Saved</span></div>
+    <div class="sync" id="sync" title="All changes saved"><i></i><span id="syncTxt">Up to date</span></div>
     <button class="ib hidden" id="btnChanges" title="Changes to approve"><svg width="22" height="22"><use href="#i-inbox"/></svg><span class="dot hidden" id="pendBadge">0</span></button>
     <button class="ib hidden" id="btnPeople" title="People"><svg width="22" height="22"><use href="#i-users"/></svg></button>
     <button class="ib hidden" id="btnMine" title="My changes"><svg width="22" height="22"><use href="#i-clock"/></svg></button>
@@ -282,13 +282,40 @@
   }
   function syncUI(){
     var el=$('sync'), t=$('syncTxt');
-    el.classList.toggle('saving', Q.length>0 && qFail===0);
+    el.classList.toggle('saving', (Q.length>0 || syncState==='syncing') && qFail===0);
     el.classList.toggle('error', qFail>0);
-    t.textContent = qFail>0 ? 'No connection, retrying' : (Q.length ? 'Saving…' : 'Saved');
+    t.textContent = qFail>0 ? 'No connection, retrying' : (Q.length ? 'Saving…' : (syncState==='syncing' ? 'Syncing' : 'Up to date'));
     el.title = t.textContent;
   }
   $('sync').onclick=function(){ if(qFail){ qFail=0; pump(); } };
   addEventListener('beforeunload', function(e){ if(Q.length){ e.preventDefault(); e.returnValue=''; } });
+
+  /* ---------- on-device copy of your tabs, locked with a key only Google gives to a live sign-in ---------- */
+  var Store = (function(){
+    var db=null, key=null, mem={};
+    function open(){ if(db) return Promise.resolve(db); return new Promise(function(res){ try{ var r=indexedDB.open('ssp',1); r.onupgradeneeded=function(){ r.result.createObjectStore('t'); }; r.onsuccess=function(){ db=r.result; res(db); }; r.onerror=function(){ res(null); }; }catch(e){ res(null); } }); }
+    function tx(mode, fn){ return open().then(function(d){ if(!d) return null; return new Promise(function(res){ var t=d.transaction('t',mode), st=t.objectStore('t'), q=fn(st); t.oncomplete=function(){ res(q&&q.result); }; t.onerror=function(){ res(null); }; }); }); }
+    function hex(h){ var b=new Uint8Array(h.length/2); for(var i=0;i<b.length;i++) b[i]=parseInt(h.substr(i*2,2),16); return b; }
+    return {
+      unlock: function(ck){ if(!ck || !window.crypto || !crypto.subtle){ key=null; return Promise.resolve(); } return crypto.subtle.importKey('raw', hex(ck.slice(0,64)), 'AES-GCM', false, ['encrypt','decrypt']).then(function(k){ key=k; }, function(){ key=null; }); },
+      get: function(tab){
+        if(mem[tab]) return Promise.resolve(mem[tab]);
+        if(!key) return Promise.resolve(null);
+        return tx('readonly', function(st){ return st.get(tab); }).then(function(rec){
+          if(!rec || Date.now()-rec.at > 14*864e5) return null;
+          return crypto.subtle.decrypt({name:'AES-GCM', iv:rec.iv}, key, rec.data).then(function(buf){ var d=JSON.parse(new TextDecoder().decode(buf)); mem[tab]=d; return d; }, function(){ return null; });
+        }).catch(function(){ return null; });
+      },
+      put: function(tab, d){
+        mem[tab]=d; if(!key) return;
+        var iv=crypto.getRandomValues(new Uint8Array(12));
+        crypto.subtle.encrypt({name:'AES-GCM', iv:iv}, key, new TextEncoder().encode(JSON.stringify(d))).then(function(data){ tx('readwrite', function(st){ return st.put({iv:iv, data:data, at:Date.now()}, tab); }); }).catch(function(){});
+      },
+      wipe: function(){ mem={}; key=null; return tx('readwrite', function(st){ return st.clear(); }); }
+    };
+  })();
+  var saveT;
+  function saveLater(){ clearTimeout(saveT); var tab=S.tab, d=S.data; saveT=setTimeout(function(){ if(d && S.data===d) Store.put(tab, d); }, 700); }
 
   var toastT;
   function toast(msg, ms){ var t=$('toast'); t.textContent=msg; t.classList.remove('hidden'); t.style.animation='none'; t.offsetHeight; t.style.animation=''; clearTimeout(toastT); toastT=setTimeout(function(){t.classList.add('hidden');}, ms||2200); }
@@ -300,11 +327,12 @@
 
   /* ---------- sign in ---------- */
   function showLogin(){ $('app').classList.add('hidden'); $('login').classList.remove('hidden'); if(!isTouch) setTimeout(function(){ $('lgName').focus(); },50); }
-  function signedOut(){ localStorage.removeItem(TOKEN_KEY); S.token=null; S.me=null; S.data=null; Q.length=0; closeModal(); showLogin(); }
+  function signedOut(){ localStorage.removeItem(TOKEN_KEY); localStorage.removeItem('ssp_me'); S.token=null; S.me=null; S.data=null; Q.length=0; Store.wipe(); closeModal(); showLogin(); }
   $('loginForm').addEventListener('submit', function(e){
     e.preventDefault(); $('lgErr').textContent=''; var b=$('lgBtn'); b.disabled=true; b.textContent='Signing in…';
-    call('apiLogin', $('lgName').value, $('lgPw').value).then(function(r){
-      S.token=r.token; localStorage.setItem(TOKEN_KEY, r.token); $('lgPw').value=''; start(r.me, null);
+    call('apiLogin', $('lgName').value, $('lgPw').value, localStorage.getItem('ssp_tab')||'').then(function(r){
+      S.token=r.token; localStorage.setItem(TOKEN_KEY, r.token); $('lgPw').value='';
+      return Store.unlock(r.me.ck).then(function(){ start(r.me, r.tab); if(r.tab) Store.put(r.tab.tab, r.tab); });
     }).catch(function(err){ $('lgErr').textContent=err.message; }).then(function(){ b.disabled=false; b.textContent='Sign in'; });
   });
   $('lgShow').onclick=function(){ var i=$('lgPw'); i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'Show':'Hide'; };
@@ -325,6 +353,16 @@
     if (tabData){ S.tab=tabData.tab; $('tabSelect').value=S.tab; showTab(tabData); }
     else { var saved=localStorage.getItem('ssp_tab'); openTab(me.tabs.indexOf(saved)>=0 ? saved : me.tabs[0]); }
     if (me.admin && me.pending) toast(me.pending+' change'+(me.pending>1?'s':'')+' waiting for you');
+    setTimeout(prefetch, 2500);
+  }
+  // quietly load the other tabs so switching is instant
+  var prefetched={};
+  function prefetch(){
+    if(!S.me) return;
+    var next=S.me.tabs.filter(function(t){ return !prefetched[t] && t!==S.tab; })[0];
+    if(!next) return;
+    prefetched[next]=1;
+    rpc('apiGetTab',[S.token, next]).then(function(d){ Store.put(next, d); }).catch(function(){}).then(function(){ setTimeout(prefetch, 300); });
   }
   function fillTabs(){
     var sel=$('tabSelect'), me=S.me, cnt=me.pendingByTab||{}, single = me.tabs.length<2;
@@ -357,12 +395,37 @@
   /* ---------- grid ---------- */
   function skeleton(){ var h='<div class="skel">'; for(var i=0;i<9;i++) h+='<div style="width:'+(40+((i*37)%55))+'%"></div>'; return h+'</div>'; }
   function openTab(tab){
+    commit();
     S.tab=tab; localStorage.setItem('ssp_tab', tab); $('tabSelect').value=tab; setView('grid');
-    S.data=null; S.sel=null; $('gridHost').innerHTML=skeleton(); clearBar();
-    return call('apiGetTab', S.token, tab).then(function(d){ if(S.tab!==tab) return; showTab(d); })
-      .catch(function(e){ $('gridHost').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+    S.data=null; S.sel=null; clearBar();
+    return Store.get(tab).then(function(c){
+      if(S.tab!==tab) return;
+      if(c){ showTab(c); refreshSoon(tab); return; }
+      $('gridHost').innerHTML=skeleton();
+      return call('apiGetTab', S.token, tab).then(function(d){ if(S.tab!==tab) return; prefetched[tab]=1; Store.put(tab, d); showTab(d); })
+        .catch(function(e){ if(S.tab===tab) $('gridHost').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+    });
   }
   function showTab(d){ S.data=d; S.sel=null; renderGrid(); scrollToLatest(); clearBar(); }
+  // fetch the latest copy behind the scenes and swap it in when you're not mid-typing
+  function refreshSoon(tab, fresh){
+    setSync('syncing');
+    rpc('apiGetTab',[S.token, tab, !!fresh]).then(function(d){
+      prefetched[tab]=1; Store.put(tab, d); setSync('');
+      applyFresh(tab, d);
+    }).catch(function(e){ setSync(''); if(!e.net && fresh) toast(e.message); });
+  }
+  function applyFresh(tab, d){
+    if(S.tab!==tab) return;
+    if(Q.length || ED.dirty || $('modalHost').firstChild){ setTimeout(function(){ applyFresh(tab, d); }, 1200); return; }
+    var keep=S.sel, typing=document.activeElement===fx, v=$('gridView'), st=v.scrollTop, sl=v.scrollLeft, first=!S.data;
+    S.data=d; renderGrid();
+    if(first){ scrollToLatest(); return; }
+    v.scrollTop=st; v.scrollLeft=sl;
+    if(keep){ select(keep.r, keep.c, true); if(typing) keepTyping(); }
+  }
+  var syncState='';
+  function setSync(x){ syncState=x; syncUI(); }
   function scrollToLatest(){
     var L=S.data&&S.data.layout; if(!L) return;
     var tr=S.trs[Math.max(0,L.anchor-1)]; if(!tr) return;
@@ -370,14 +433,11 @@
     var td=tr.children[L.item]; if(td) v.scrollLeft=Math.max(0, td.offsetLeft - rnW() - 8);
   }
   // quietly fetch the tab again (keeps your place)
-  function reloadTab(quiet){
-    var tab=S.tab, keep=S.sel;
-    return call('apiGetTab', S.token, tab).then(function(d){
-      if(S.tab!==tab || Q.length) return;
-      S.data=d; renderGrid(); if(keep) select(keep.r, keep.c, true, true);
-    }).catch(function(e){ if(!quiet) toast(e.message); });
+  function reloadTab(quiet, fresh){
+    var tab=S.tab;
+    return call('apiGetTab', S.token, tab, !!fresh).then(function(d){ Store.put(tab, d); applyFresh(tab, d); }).catch(function(e){ if(!quiet) toast(e.message); });
   }
-  $('btnRefresh').onclick=function(){ if(Q.length){ toast('Saving first…'); return; } reloadTab().then(function(){ if(S.me.admin) refreshMe(); toast('Up to date'); }); };
+  $('btnRefresh').onclick=function(){ if(Q.length){ toast('Saving first…'); return; } setSync('syncing'); reloadTab(false, true).then(function(){ setSync(''); if(S.me.admin) refreshMe(); }); };
   function applyZoom(){ document.documentElement.style.setProperty('--z', S.z); localStorage.setItem('ssp_z2', S.z); }
   $('zIn').onclick=function(){ S.z=Math.min(1.6, +(S.z+0.1).toFixed(2)); applyZoom(); renderGrid(); if(S.sel) select(S.sel.r,S.sel.c,true,true); };
   $('zOut').onclick=function(){ S.z=Math.max(0.6, +(S.z-0.1).toFixed(2)); applyZoom(); renderGrid(); if(S.sel) select(S.sel.r,S.sel.c,true,true); };
@@ -429,7 +489,7 @@
     pm=pm||pendingMap(); var x=cellParts(r,c,pm), keep=['sel','saving','typing'].filter(function(k){ return td.classList.contains(k); });
     td.className=x.cls.concat(keep).join(' '); td.setAttribute('style', x.st.join(';')); td.textContent=x.v;
   }
-  function paintAround(r,c){ var pm=pendingMap(); paint(r,c,pm); if(c>0) paint(r,c-1,pm); }
+  function paintAround(r,c){ var pm=pendingMap(); paint(r,c,pm); if(c>0) paint(r,c-1,pm); saveLater(); }
   function ghostRows(h, cols){
     var L=S.data.layout;
     (S.data.pending||[]).forEach(function(p){
@@ -597,6 +657,7 @@
     for(var r=0;r<vals.length && r<d.values.length;r++) for(var c=0;c<vals[r].length && c<d.values[r].length;c++){
       if(d.values[r][c]!==vals[r][c]){ d.values[r][c]=vals[r][c]; paint(r,c,pm); if(c>0) paint(r,c-1,pm); }
     }
+    saveLater();
     if(S.sel && document.activeElement!==fx) select(S.sel.r,S.sel.c,true);
     else if(S.sel && !ED.dirty && fx.readOnly) fx.value=d.values[S.sel.r][S.sel.c];
   }
@@ -889,7 +950,10 @@
   /* ---------- start ---------- */
   if(S.token){
     $('app').classList.remove('hidden'); $('gridHost').innerHTML=skeleton(); $('fbar').classList.add('hidden');
-    call('apiBoot', S.token, localStorage.getItem('ssp_tab')||'').then(function(r){ start(r.me, r.tab); }).catch(function(){ if(S.token) showLogin(); });
+    // check the sign-in is still valid (and get the key for the device copy) before showing anything
+    call('apiMe', S.token).then(function(me){
+      return Store.unlock(me.ck).then(function(){ start(me, null); });
+    }).catch(function(e){ if(S.token){ $('gridHost').innerHTML='<div class="empty">'+esc(e.message)+'<br><br><button class="btn sm" onclick="location.reload()">Try again</button></div>'; } });
   } else showLogin();
 })();
 </script>
