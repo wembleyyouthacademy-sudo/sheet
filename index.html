@@ -1,175 +1,233 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>My Sheet</title>
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
   :root{
-    --bg:#f6f7f9; --panel:#fff; --line:#e1e4e8; --grid:#e3e6ea; --head:#f1f3f5; --ink:#1d2129; --muted:#6b7280;
-    --accent:#1a73e8; --accent-ink:#fff; --pend:#fff4c2; --pend-line:#f0b400; --ok:#1e8e3e; --bad:#d93025; --z:1;
+    --bg:#f5f6f8; --surface:#fff; --ink:#0f172a; --ink2:#334155; --muted:#64748b; --faint:#94a3b8;
+    --line:#e2e8f0; --grid:#eceff3; --head:#f8fafc; --accent:#2563eb; --accent-soft:#eff4ff;
+    --pend:#fff7d6; --pend-ink:#8a5a00; --pend-line:#f5b301; --ok:#16a34a; --ok-soft:#e8f7ee; --bad:#dc2626; --bad-soft:#fdecec;
+    --z:1; --vvh:100vh; --r:12px;
+    --shadow:0 1px 2px rgba(15,23,42,.04),0 4px 16px rgba(15,23,42,.06);
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
-    font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
-  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:8px 12px;min-height:38px}
-  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-  button.good{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
-  button.danger{color:var(--bad)}
-  button.ghost{border-color:transparent;background:transparent}
-  button:disabled{opacity:.5;cursor:default}
-  input,select,textarea{font:inherit;font-size:16px;border:1px solid #c9ced6;border-radius:8px;padding:9px 10px;width:100%;background:#fff;color:var(--ink)}
-  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+    font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;touch-action:manipulation}
+  body{position:fixed;inset:0}
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;padding:0;touch-action:manipulation}
+  input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
   .hidden{display:none!important}
+  svg{display:block}
 
-  /* login */
-  #login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;width:100%;max-width:360px;box-shadow:0 4px 18px rgba(0,0,0,.05)}
-  .card h1{font-size:20px;margin:0 0 4px}
-  .card p{margin:0 0 18px;color:var(--muted)}
-  .field{margin-bottom:12px}
-  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
-  .err{color:var(--bad);min-height:20px;font-size:13px;margin:4px 0 8px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 18px;border-radius:12px;font-weight:600;font-size:15px;background:#f1f5f9;color:var(--ink);transition:background .12s,transform .08s}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn.blue{background:var(--accent);color:#fff}
+  .btn.good{background:var(--ok);color:#fff}
+  .btn.bad{background:var(--bad-soft);color:var(--bad)}
+  .btn.sm{height:34px;padding:0 12px;font-size:14px;border-radius:10px}
+  .btn:disabled{opacity:.45}
+  .inp{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;outline:none;transition:border-color .12s,box-shadow .12s}
+  .inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+  .lbl{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:0 0 6px}
+  .err{color:var(--bad);font-size:14px;min-height:20px;margin:8px 0}
+
+  /* sign in */
+  #login{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+  .lcard{width:100%;max-width:380px;background:var(--surface);border-radius:20px;padding:28px 24px;box-shadow:var(--shadow)}
+  .mark{width:44px;height:44px;border-radius:12px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+  .lcard h1{font-size:24px;letter-spacing:-.02em;margin:0 0 4px}
+  .lcard p{margin:0 0 22px;color:var(--muted)}
+  .pwwrap{position:relative}
+  .pwwrap .inp{padding-right:64px}
+  .pwwrap button{position:absolute;right:6px;top:6px;height:36px;padding:0 10px;border-radius:8px;color:var(--muted);font-size:14px;font-weight:600}
 
   /* app shell */
-  #app{height:100%;display:flex;flex-direction:column}
-  header{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
-  header .who{font-weight:600;white-space:nowrap}
-  header select{width:auto;max-width:52vw;font-weight:600;padding:7px 8px}
-  header .sp{flex:1}
-  .badge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;font-weight:700;text-align:center;margin-left:4px}
-  .badge.zero{background:#c3c8cf}
-  .tabs{display:flex;gap:4px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-  .tabs button{border-radius:999px;padding:5px 12px;min-height:32px;white-space:nowrap;font-size:13px}
-  .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  #app{position:absolute;left:0;right:0;top:0;height:var(--vvh);display:flex;flex-direction:column}
+  .top{display:flex;align-items:center;gap:6px;height:56px;padding:0 8px 0 12px;padding-top:env(safe-area-inset-top);box-sizing:content-box;background:var(--surface);border-bottom:1px solid var(--line);flex:none}
+  .tabpick{position:relative;min-width:0;flex:0 1 auto}
+  .tabpick select{appearance:none;-webkit-appearance:none;border:0;background:#f1f5f9;border-radius:10px;height:38px;padding:0 34px 0 12px;font-weight:700;font-size:16px;max-width:100%;text-overflow:ellipsis;outline:none;cursor:pointer}
+  .tabpick svg{position:absolute;right:10px;top:12px;pointer-events:none;color:var(--muted)}
+  .tabname{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sp{flex:1}
+  .sync{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap;padding:0 6px}
+  .sync i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:block}
+  .sync.saving i{background:var(--pend-line);animation:pulse 1s infinite}
+  .sync.error{color:var(--bad);cursor:pointer}
+  .sync.error i{background:var(--bad)}
+  @keyframes pulse{50%{opacity:.3}}
+  .ib{position:relative;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--ink2);flex:none}
+  .ib:hover{background:#f1f5f9}
+  .ib.on{background:var(--accent-soft);color:var(--accent)}
+  .dot{position:absolute;top:4px;right:3px;min-width:17px;height:17px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;line-height:17px;text-align:center;padding:0 4px}
+
+  /* formula bar */
+  .fbar{display:flex;align-items:center;gap:6px;padding:7px 8px;background:var(--surface);border-bottom:1px solid var(--line);flex:none}
+  .ref{flex:none;min-width:48px;height:36px;border-radius:8px;background:#f1f5f9;color:var(--ink2);font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;display:flex;align-items:center;justify-content:center;padding:0 8px}
+  .fxwrap{flex:1;min-width:0;position:relative}
+  #fx{width:100%;height:36px;border:1px solid transparent;border-radius:8px;padding:0 10px;background:#f8fafc;outline:none;transition:background .1s,border-color .1s}
+  #fx:focus{background:#fff;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  #fx[readonly]{color:var(--muted)}
+  .fb{flex:none;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--ink2)}
+  .fb:hover{background:#f1f5f9}
+  .fb.ok{background:var(--accent);color:#fff}
+  .editing .zoomer{display:none}
+  .fbar:not(.editing) .edbtn{display:none}
+  .hint{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:var(--pend);color:var(--pend-ink);font-size:14px;border-bottom:1px solid #f3e3a1;flex:none}
+  .hint.info{background:#f1f5f9;color:var(--ink2);border-color:var(--line)}
+  .hint b{color:var(--ink)}
+  .hint .sp{flex:1}
+
   main{flex:1;min-height:0;position:relative}
-  .view{position:absolute;inset:0;overflow:auto}
+  .view{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 
   /* grid */
-  .gridbar{position:sticky;left:0;top:0;z-index:6;display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
-  .gridbar .ref{font-weight:700;min-width:44px;color:var(--muted)}
-  .gridbar .fx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:13px;min-height:30px}
-  .gridbar button{min-height:30px;padding:3px 10px}
-  table.grid{table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:calc(13px*var(--z));background:#fff}
-  .grid th,.grid td{border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);height:calc(26px*var(--z));padding:0 calc(6px*var(--z));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}
-  .grid thead th{position:sticky;top:43px;z-index:3;background:var(--head);color:var(--muted);font-weight:500;text-align:center;font-size:calc(12px*var(--z))}
-  .grid th.rn{position:sticky;left:0;z-index:2;background:var(--head);color:var(--muted);font-weight:500;text-align:center;font-size:calc(11px*var(--z));min-width:calc(38px*var(--z));width:calc(38px*var(--z));max-width:none}
+  table.grid{table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:calc(14px*var(--z));background:#fff;user-select:none;-webkit-user-select:none}
+  .grid th,.grid td{border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);height:calc(32px*var(--z));padding:0 calc(8px*var(--z));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}
+  .grid thead th{position:sticky;top:0;z-index:3;background:var(--head);color:var(--faint);font-weight:600;text-align:center;font-size:calc(11px*var(--z));height:calc(26px*var(--z));letter-spacing:.03em}
+  .grid th.rn{position:sticky;left:0;z-index:2;background:var(--head);color:var(--faint);font-weight:500;text-align:center;font-size:calc(11px*var(--z));padding:0}
   .grid thead th.rn{z-index:4}
-  .grid td{cursor:cell;position:relative}
+  .grid td{cursor:cell;position:relative;color:var(--ink)}
   .grid td.spill{overflow:visible;text-overflow:clip;z-index:1}
   .grid td.num{text-align:right;font-variant-numeric:tabular-nums}
-  .grid td.fx{color:#174ea6}
-  .grid td.sel{outline:2px solid var(--accent);outline-offset:-2px;z-index:1}
-  .grid td.pend{background:var(--pend)!important;box-shadow:inset 0 0 0 2px var(--pend-line)}
-  .grid td.pend::after{content:"";position:absolute;right:0;top:0;border-style:solid;border-width:0 7px 7px 0;border-color:transparent var(--pend-line) transparent transparent}
-  .grid tr.hl th.rn,.grid th.hl{background:#dde7f7;color:var(--accent)}
+  .grid td.fx{color:#1e40af}
+  .grid td.sel{box-shadow:inset 0 0 0 2px var(--accent);background-color:var(--accent-soft)!important;z-index:2}
+  .grid td.typing{color:var(--accent);font-weight:600}
+  .grid td.pend{background:var(--pend)!important;color:var(--pend-ink)}
+  .grid td.pend::after,.grid td.saving::before{content:"";position:absolute;right:2px;top:2px;width:6px;height:6px;border-radius:50%;background:var(--pend-line)}
+  .grid td.saving::before{background:var(--accent);animation:pulse .9s infinite}
+  .grid tr.hl th.rn,.grid th.hl{background:#e8efff;color:var(--accent)}
+  .grid tr.ghost td{background:var(--pend);color:var(--pend-ink);font-style:italic;cursor:pointer}
+  .grid tr.ghost th.rn{background:var(--pend);color:var(--pend-ink)}
+  .grid tr.ghost{animation:fadein .25s ease}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  .skel{padding:18px}
+  .skel div{height:14px;border-radius:7px;background:linear-gradient(90deg,#eef1f5,#f7f8fa,#eef1f5);background-size:200% 100%;animation:sk 1.1s linear infinite;margin:0 0 14px}
+  @keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
 
-  /* bottom sheet / dialog */
-  .scrim{position:fixed;inset:0;background:rgba(15,20,30,.35);z-index:50;display:flex;align-items:flex-end;justify-content:center}
-  .sheet{background:#fff;width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom));max-height:88vh;overflow:auto;animation:up .16s ease-out}
-  @keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
-  @media (min-width:700px){ .scrim{align-items:center} .sheet{border-radius:14px} }
-  .sheet h3{margin:0 0 2px;font-size:17px}
-  .sheet .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
-  .sheet .row{display:flex;gap:8px;margin-top:12px}
-  .sheet .row button{flex:1}
-  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin-bottom:10px}
-  .kv div:nth-child(odd){color:var(--muted)}
-  .note{background:#f1f3f5;border-radius:8px;padding:8px 10px;font-size:13px;color:var(--muted);margin-bottom:10px}
+  #fab{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;height:52px;padding:0 22px 0 18px;border-radius:26px;background:var(--ink);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(15,23,42,.25);transition:transform .1s}
+  #fab:active{transform:scale(.95)}
+  body.kb #fab{display:none}
+
+  /* bottom sheet */
+  .scrim{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .14s ease}
+  @keyframes fade{from{opacity:0}}
+  .sheet{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:10px 20px 20px;padding-bottom:max(20px,env(safe-area-inset-bottom));max-height:calc(var(--vvh) - 20px);overflow:auto;animation:up .16s cubic-bezier(.2,.8,.2,1)}
+  .sheet::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:#e2e8f0;margin:0 auto 14px}
+  @keyframes up{from{transform:translateY(40px)}}
+  @media (min-width:700px){ .scrim{align-items:center} .sheet{border-radius:20px;padding-top:22px} .sheet::before{display:none} }
+  .sheet h3{margin:0 0 4px;font-size:19px;letter-spacing:-.01em}
+  .sheet .sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+  .sheet .row{display:flex;gap:8px;margin-top:16px}
+  .sheet .row .btn{flex:1}
+  .field{margin-bottom:14px}
+  .stepper{display:flex;align-items:center;gap:8px}
+  .stepper button{width:52px;height:52px;font-size:24px;border-radius:14px;background:#f1f5f9;flex:none}
+  .stepper input{text-align:center;font-size:22px;font-weight:700;height:52px}
+  .linefields{display:grid;grid-template-columns:1fr 76px 100px;gap:8px}
+  .tot{font-weight:700;font-size:17px;margin:12px 0 0}
+  .note{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--ink2)}
+  .pwbox{font:600 20px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1px;background:#f1f5f9;border-radius:12px;padding:16px;text-align:center;user-select:all;-webkit-user-select:all;word-break:break-all}
+  .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:2px 10px;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+  .checks label,.tick{display:flex;gap:10px;align-items:center;font-size:15px;padding:7px 0;cursor:pointer}
+  .checks input,.tick input{width:18px;height:18px;accent-color:var(--accent)}
 
   /* lists */
-  .list{max-width:760px;margin:0 auto;padding:12px}
-  .seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
-  .seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
-  .item .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
-  .item .where{font-weight:600}
-  .item .meta{color:var(--muted);font-size:12px}
-  .item .chg{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap;font-size:15px}
-  .item .old{color:var(--muted);text-decoration:line-through}
-  .item .new{font-weight:700;background:var(--pend);padding:1px 6px;border-radius:4px}
-  .item .acts{display:flex;gap:6px;flex-wrap:wrap}
-  .item .acts button{min-height:34px;padding:5px 12px}
-  .pill{font-size:12px;border-radius:999px;padding:2px 8px;font-weight:600;background:#eef0f3;color:var(--muted)}
-  .pill.Pending{background:var(--pend);color:#7a5a00}
-  .pill.Approved,.pill.Admin{background:#e6f4ea;color:var(--ok)}
-  .pill.Rejected{background:#fce8e6;color:var(--bad)}
-  .empty{color:var(--muted);text-align:center;padding:40px 10px}
-  .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}
-  .checks label{display:flex;gap:6px;align-items:center;font-size:14px;padding:3px 0}
-  .checks input{width:auto}
-  .grid tr.ghost td{background:var(--pend);color:#7a5a00;font-style:italic}
-  .grid tr.ghost th.rn{background:var(--pend);color:#7a5a00}
-  .grid tr.ghost{animation:fadein .4s ease}
-  @keyframes fadein{from{opacity:0}to{opacity:1}}
-  #fab{position:fixed;right:18px;bottom:max(18px,env(safe-area-inset-bottom));z-index:30;border:0;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:16px;padding:14px 22px;min-height:52px;box-shadow:0 8px 24px rgba(26,115,232,.35);transition:transform .15s ease}
-  #fab:active{transform:scale(.95)}
-  .stepper{display:flex;align-items:center;gap:10px}
-  .stepper button{width:56px;height:56px;font-size:26px;border-radius:14px;padding:0}
-  .stepper input{text-align:center;font-size:24px;font-weight:700;height:56px}
-  .big{font-size:18px!important;padding:12px!important}
-  .pwbox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;letter-spacing:1px;background:#f1f3f5;border-radius:10px;padding:12px;text-align:center;user-select:all;word-break:break-all}
-  .linefields{display:grid;grid-template-columns:1fr 90px 110px;gap:6px;margin:8px 0}
-  .linefields label{font-size:12px;color:var(--muted)}
-  .linefields input{padding:7px 8px}
-  .tot{font-weight:700;margin:2px 0 8px}
-  .view{transition:opacity .15s ease}
-  #toast{transition:opacity .2s ease}
-  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2129;color:#fff;padding:10px 16px;border-radius:10px;z-index:80;font-size:14px;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.2)}
-  #loading{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent);background-size:200% 100%;animation:ld 1s linear infinite;z-index:90}
-  @keyframes ld{from{background-position:200% 0}to{background-position:-200% 0}}
-  @media (max-width:600px){ header .who{display:none} .hide-sm{display:none} }
+  .list{max-width:720px;margin:0 auto;padding:16px 14px 100px}
+  .lhead{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .lhead h2{font-size:22px;letter-spacing:-.02em;margin:0;flex:1}
+  .seg{display:inline-flex;background:#e9edf2;border-radius:10px;padding:3px}
+  .seg button{height:32px;padding:0 14px;border-radius:8px;font-weight:600;font-size:14px;color:var(--muted)}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .card{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow);transition:opacity .2s,transform .2s}
+  .card.gone{opacity:0;transform:translateX(30px)}
+  .card .top2{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .card .who{font-weight:700}
+  .card .meta{color:var(--muted);font-size:13px}
+  .card .chg{display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap;font-size:16px}
+  .card .old{color:var(--faint);text-decoration:line-through}
+  .card .new{font-weight:700;background:var(--pend);color:var(--pend-ink);padding:2px 8px;border-radius:6px}
+  .card .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .card a{color:var(--accent);text-decoration:none;font-weight:600}
+  .pill{font-size:12px;border-radius:999px;padding:3px 9px;font-weight:700;background:#f1f5f9;color:var(--muted)}
+  .pill.Pending{background:var(--pend);color:var(--pend-ink)}
+  .pill.Approved,.pill.Admin{background:var(--ok-soft);color:var(--ok)}
+  .pill.Rejected{background:var(--bad-soft);color:var(--bad)}
+  .empty{color:var(--muted);text-align:center;padding:48px 10px}
+
+  #toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:80;font-size:14px;font-weight:600;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:drop .18s ease}
+  @keyframes drop{from{opacity:0;transform:translate(-50%,-8px)}}
+  @media (max-width:520px){ .sync span{display:none} .hide-sm{display:none!important} }
 </style>
 </head>
 <body>
 
-<div id="loading" class="hidden"></div>
 <div id="toast" class="hidden"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+</svg>
 
 <!-- sign in -->
 <div id="login" class="hidden">
-  <form class="card" id="loginForm" autocomplete="on">
-    <h1>Sign in</h1>
-    <p>Use the name and password you were given.</p>
-    <div class="field"><label for="lgName">Name</label><input id="lgName" name="username" autocomplete="username" autocapitalize="words" required></div>
-    <div class="field"><label for="lgPw">Password</label><div style="display:flex;gap:6px"><input id="lgPw" name="password" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><button type="button" id="lgShow" style="min-width:64px">Show</button></div></div>
+  <form class="lcard" id="loginForm" autocomplete="on">
+    <div class="mark"><svg width="24" height="24"><use href="#i-grid"/></svg></div>
+    <h1>Welcome back</h1>
+    <p>Sign in with the name and password you were given.</p>
+    <div class="field"><label class="lbl" for="lgName">Name</label><input class="inp" id="lgName" name="username" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" required></div>
+    <div class="field"><label class="lbl" for="lgPw">Password</label><div class="pwwrap"><input class="inp" id="lgPw" name="password" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><button type="button" id="lgShow">Show</button></div></div>
     <div class="err" id="lgErr"></div>
-    <button class="primary" style="width:100%" id="lgBtn">Sign in</button>
+    <button class="btn primary" style="width:100%;height:50px" id="lgBtn">Sign in</button>
   </form>
 </div>
 
 <!-- app -->
 <div id="app" class="hidden">
-  <header>
-    <span class="who" id="who"></span>
-    <select id="tabSelect" aria-label="Tab"></select>
+  <header class="top">
+    <div class="tabpick" id="tabPick"><select id="tabSelect" aria-label="Tab"></select><svg width="16" height="16"><use href="#i-down"/></svg></div>
+    <div class="tabname hidden" id="tabName"></div>
     <span class="sp"></span>
-    <button id="btnChanges" class="hidden">Changes<span class="badge zero" id="pendBadge">0</span></button>
-    <button id="btnPeople" class="hidden">People</button>
-    <button id="btnMine" class="hidden">My changes</button>
-    <button id="btnOut" class="ghost">Sign out</button>
+    <div class="sync" id="sync" title="All changes saved"><i></i><span id="syncTxt">Saved</span></div>
+    <button class="ib hidden" id="btnChanges" title="Changes to approve"><svg width="22" height="22"><use href="#i-inbox"/></svg><span class="dot hidden" id="pendBadge">0</span></button>
+    <button class="ib hidden" id="btnPeople" title="People"><svg width="22" height="22"><use href="#i-users"/></svg></button>
+    <button class="ib hidden" id="btnMine" title="My changes"><svg width="22" height="22"><use href="#i-clock"/></svg></button>
+    <button class="ib" id="btnOut" title="Sign out"><svg width="21" height="21"><use href="#i-out"/></svg></button>
   </header>
+  <div class="fbar" id="fbar">
+    <div class="ref" id="refBox">–</div>
+    <div class="fxwrap"><input id="fx" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="Tap a box to type"></div>
+    <button class="fb edbtn" id="fxCancel" title="Undo typing (Esc)"><svg width="18" height="18"><use href="#i-x"/></svg></button>
+    <button class="fb ok edbtn" id="fxOk" title="Save (Enter)"><svg width="18" height="18"><use href="#i-check"/></svg></button>
+    <button class="fb zoomer" id="zOut" title="Smaller"><svg width="18" height="18"><use href="#i-minus"/></svg></button>
+    <button class="fb zoomer" id="zIn" title="Bigger"><svg width="18" height="18"><use href="#i-plus"/></svg></button>
+    <button class="fb zoomer hide-sm" id="btnRefresh" title="Refresh"><svg width="18" height="18"><use href="#i-refresh"/></svg></button>
+  </div>
+  <div class="hint hidden" id="hint"></div>
   <main>
-    <div class="view" id="gridView">
-      <div class="gridbar">
-        <span class="ref" id="refBox">–</span>
-        <div class="fx" id="fxBox"></div>
-        <button id="zOut" aria-label="Smaller">−</button>
-        <button id="zIn" aria-label="Bigger">+</button>
-        <button id="btnRefresh" aria-label="Refresh">↻</button>
-      </div>
-      <div id="gridHost"></div>
-      <div style="height:90px"></div>
-    </div>
+    <div class="view" id="gridView"><div id="gridHost"></div><div style="height:90px"></div></div>
     <div class="view hidden" id="changesView"><div class="list" id="changesList"></div></div>
     <div class="view hidden" id="peopleView"><div class="list" id="peopleList"></div></div>
     <div class="view hidden" id="mineView"><div class="list" id="mineList"></div></div>
   </main>
+  <button id="fab" class="hidden"><svg width="20" height="20"><use href="#i-plus"/></svg>Add line</button>
 </div>
 
-<button id="fab" class="hidden">+ Add a line</button>
 <div id="modalHost"></div>
 
 <script>
@@ -177,149 +235,201 @@
   'use strict';
   var API_URL = 'https://script.google.com/macros/s/AKfycbxHr9869mXJpbD-FzDBNfttwKM-QrcuMwZS1iMi0S7kqiIRw0IxkRInYS9wDhQJd8v80w/exec';
   var TOKEN_KEY = 'ssp_token';
-  var S = { token: localStorage.getItem(TOKEN_KEY), me: null, tab: null, data: null, sel: null, view: 'grid', z: +(localStorage.getItem('ssp_z')||(innerWidth<600?0.8:1)), changesMode:'pending' };
+  var S = { token: localStorage.getItem(TOKEN_KEY), me:null, tab:null, data:null, sel:null, view:'grid',
+            z: +(localStorage.getItem('ssp_z2')||1), changesMode:'pending', trs:[] };
   var $ = function(id){ return document.getElementById(id); };
   var isTouch = matchMedia('(pointer:coarse)').matches;
+  var fx = $('fx');
 
-  /* ---------- server calls ---------- */
-  var busy = 0;
-  function call(fn){
-    var args = Array.prototype.slice.call(arguments,1);
-    busy++; $('loading').classList.remove('hidden');
-    return new Promise(function(res, rej){
-      var done = function(){ if(--busy<=0){ busy=0; $('loading').classList.add('hidden'); } };
-      var fail=function(msg){
-        done();
-        if (String(msg).indexOf('SIGNED_OUT')>=0){ signedOut(); rej(new Error('Please sign in again.')); return; }
-        rej(new Error(String(msg).replace(/^Exception:\s*/,'').replace(/^Error:\s*/,'')));
-      };
-      fetch(API_URL, { method:'POST', credentials:'omit', redirect:'follow', cache:'no-store',
-        headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({fn:fn, args:args}) })
-        .then(function(r){ return r.json(); })
-        .then(function(j){ if(j && j.ok){ done(); res(j.result); } else fail((j&&j.error)||'Something went wrong.'); })
-        .catch(function(){ fail('Can\'t reach the sheet. Check your internet and try again.'); });
+  /* ---------- viewport (keeps the bar visible above the phone keyboard) ---------- */
+  function fitViewport(){
+    var vv = window.visualViewport, h = vv ? vv.height : innerHeight;
+    document.documentElement.style.setProperty('--vvh', h+'px');
+    if (vv) window.scrollTo(0,0);
+    document.body.classList.toggle('kb', isTouch && document.activeElement===fx);
+  }
+  if (window.visualViewport){ visualViewport.addEventListener('resize', function(){ fitViewport(); if(S.sel) ensureVisible(S.sel.r,S.sel.c); }); visualViewport.addEventListener('scroll', fitViewport); }
+  addEventListener('resize', fitViewport); fitViewport();
+
+  /* ---------- server ---------- */
+  function rpc(fn, args){
+    return fetch(API_URL, { method:'POST', credentials:'omit', redirect:'follow', cache:'no-store',
+      headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({fn:fn, args:args}) })
+      .then(function(r){ return r.json(); }, function(){ var e=new Error('offline'); e.net=true; throw e; })
+      .then(function(j){
+        if (j && j.ok) return j.result;
+        var msg = String((j&&j.error)||'Something went wrong.').replace(/^(Exception|Error):\s*/,'');
+        if (msg.indexOf('SIGNED_OUT')>=0){ signedOut(); throw new Error('Please sign in again.'); }
+        throw new Error(msg);
+      });
+  }
+  function call(fn){ return rpc(fn, Array.prototype.slice.call(arguments,1)).catch(function(e){ if(e.net) throw new Error('Can\'t reach the sheet. Check your internet.'); throw e; }); }
+
+  // background save queue: runs one at a time, in order, retries when the connection drops
+  var Q = [], qBusy = false, qFail = 0;
+  function enqueue(fn, args, ok, bad){ Q.push({fn:fn,args:args,ok:ok,bad:bad}); syncUI(); pump(); }
+  function pump(){
+    if (qBusy || !Q.length) { syncUI(); return; }
+    qBusy = true; syncUI();
+    var job = Q[0];
+    rpc(job.fn, job.args).then(function(res){
+      Q.shift(); qBusy=false; qFail=0; try{ job.ok && job.ok(res); }catch(e){ console.error(e); } pump();
+    }, function(err){
+      qBusy=false;
+      if (err.net){ qFail++; syncUI(); setTimeout(pump, Math.min(8000, 1000*qFail)); return; }
+      Q.shift(); qFail=0; try{ job.bad && job.bad(err); }catch(e){ console.error(e); } toast(err.message, 4000); pump();
     });
   }
-  function toast(msg, ms){
-    var t=$('toast'); t.textContent=msg; t.classList.remove('hidden');
-    clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.add('hidden');}, ms||2600);
+  function syncUI(){
+    var el=$('sync'), t=$('syncTxt');
+    el.classList.toggle('saving', Q.length>0 && qFail===0);
+    el.classList.toggle('error', qFail>0);
+    t.textContent = qFail>0 ? 'No connection, retrying' : (Q.length ? 'Saving…' : 'Saved');
+    el.title = t.textContent;
   }
+  $('sync').onclick=function(){ if(qFail){ qFail=0; pump(); } };
+  addEventListener('beforeunload', function(e){ if(Q.length){ e.preventDefault(); e.returnValue=''; } });
+
+  var toastT;
+  function toast(msg, ms){ var t=$('toast'); t.textContent=msg; t.classList.remove('hidden'); t.style.animation='none'; t.offsetHeight; t.style.animation=''; clearTimeout(toastT); toastT=setTimeout(function(){t.classList.add('hidden');}, ms||2200); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function colName(c){ var s=''; c++; while(c>0){ var m=(c-1)%26; s=String.fromCharCode(65+m)+s; c=Math.floor((c-1)/26);} return s; }
   function a1(r,c){ return colName(c)+(r+1); }
-  function parseA1(ref){ var m=/^([A-Z]+)(\d+)$/.exec(ref); if(!m) return null; var c=0; for(var i=0;i<m[1].length;i++) c=c*26+(m[1].charCodeAt(i)-64); return {r:+m[2]-1,c:c-1}; }
+  function parseA1(ref){ var m=/^\$?([A-Z]+)\$?(\d+)$/.exec(String(ref).toUpperCase()); if(!m) return null; var c=0; for(var i=0;i<m[1].length;i++) c=c*26+(m[1].charCodeAt(i)-64); return {r:+m[2]-1,c:c-1}; }
+  var I = function(n,s){ return '<svg width="'+(s||18)+'" height="'+(s||18)+'"><use href="#i-'+n+'"/></svg>'; };
 
   /* ---------- sign in ---------- */
-  function showLogin(){ $('fab').classList.add('hidden'); $('app').classList.add('hidden'); $('login').classList.remove('hidden'); setTimeout(function(){ $('lgName').focus(); },50); }
-  function signedOut(){ localStorage.removeItem(TOKEN_KEY); S.token=null; S.me=null; closeModal(); showLogin(); }
+  function showLogin(){ $('app').classList.add('hidden'); $('login').classList.remove('hidden'); if(!isTouch) setTimeout(function(){ $('lgName').focus(); },50); }
+  function signedOut(){ localStorage.removeItem(TOKEN_KEY); S.token=null; S.me=null; S.data=null; Q.length=0; closeModal(); showLogin(); }
   $('loginForm').addEventListener('submit', function(e){
-    e.preventDefault(); $('lgErr').textContent=''; $('lgBtn').disabled=true;
+    e.preventDefault(); $('lgErr').textContent=''; var b=$('lgBtn'); b.disabled=true; b.textContent='Signing in…';
     call('apiLogin', $('lgName').value, $('lgPw').value).then(function(r){
-      S.token=r.token; localStorage.setItem(TOKEN_KEY, r.token); $('lgPw').value=''; start(r.me);
-    }).catch(function(err){ $('lgErr').textContent=err.message; }).then(function(){ $('lgBtn').disabled=false; });
+      S.token=r.token; localStorage.setItem(TOKEN_KEY, r.token); $('lgPw').value=''; start(r.me, null);
+    }).catch(function(err){ $('lgErr').textContent=err.message; }).then(function(){ b.disabled=false; b.textContent='Sign in'; });
   });
-  $('fab').onclick=function(){ addLineDialog(); };
   $('lgShow').onclick=function(){ var i=$('lgPw'); i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'Show':'Hide'; };
-  $('btnOut').onclick=function(){ $('fab').classList.add('hidden'); call('apiLogout', S.token).catch(function(){}); signedOut(); };
+  $('btnOut').onclick=function(){
+    if(Q.length && !confirmOut()) return;
+    var t=S.token; signedOut(); if(t) rpc('apiLogout',[t]).catch(function(){});
+  };
+  function confirmOut(){ toast('Still saving, try again in a second'); return false; }
 
-  function start(me){
+  function start(me, tabData){
     S.me=me;
     $('login').classList.add('hidden'); $('app').classList.remove('hidden');
-    $('who').textContent = me.name + (me.admin?' (admin)':'');
     $('btnChanges').classList.toggle('hidden', !me.admin);
     $('btnPeople').classList.toggle('hidden', !me.admin);
     $('btnMine').classList.toggle('hidden', me.admin);
-    fillTabs();
-    updateBadge();
+    fillTabs(); updateBadge(); setView('grid');
     if (!me.tabs.length){ $('gridHost').innerHTML='<div class="empty">No tab has been shared with you yet. Ask the admin.</div>'; return; }
-    var saved = localStorage.getItem('ssp_tab');
-    openTab(me.tabs.indexOf(saved)>=0 ? saved : me.tabs[0]);
+    if (tabData){ S.tab=tabData.tab; $('tabSelect').value=S.tab; showTab(tabData); }
+    else { var saved=localStorage.getItem('ssp_tab'); openTab(me.tabs.indexOf(saved)>=0 ? saved : me.tabs[0]); }
     if (me.admin && me.pending) toast(me.pending+' change'+(me.pending>1?'s':'')+' waiting for you');
   }
   function fillTabs(){
-    var sel=$('tabSelect'), me=S.me, cnt=me.pendingByTab||{};
-    sel.innerHTML = me.tabs.map(function(t){ return '<option value="'+esc(t)+'">'+esc(t)+(cnt[t]?'  ('+cnt[t]+' pending)':'')+'</option>'; }).join('');
-    sel.classList.toggle('hidden', me.tabs.length<2 && !me.admin);
-    if (me.tabs.length<2 && !me.admin){ $('who').style.display='inline'; $('who').textContent = me.name + ' · ' + (me.tabs[0]||''); }
+    var sel=$('tabSelect'), me=S.me, cnt=me.pendingByTab||{}, single = me.tabs.length<2;
+    sel.innerHTML = me.tabs.map(function(t){ return '<option value="'+esc(t)+'">'+esc(t)+(cnt[t]?'  •'+cnt[t]:'')+'</option>'; }).join('');
+    $('tabPick').classList.toggle('hidden', single); $('tabName').classList.toggle('hidden', !single);
+    $('tabName').textContent = me.tabs[0]||'';
     if (S.tab) sel.value=S.tab;
   }
-  $('tabSelect').onchange=function(){ openTab(this.value); };
+  $('tabSelect').onchange=function(){ fx.blur(); openTab(this.value); };
   function updateBadge(){
     if(!S.me||!S.me.admin) return;
-    var b=$('pendBadge'); b.textContent=S.me.pending||0; b.classList.toggle('zero', !S.me.pending);
+    var b=$('pendBadge'), n=S.me.pending||0; b.textContent=n>99?'99+':n; b.classList.toggle('hidden', !n);
+    var cnt=S.me.pendingByTab||{}; Array.prototype.forEach.call($('tabSelect').options, function(o){ o.textContent=o.value+(cnt[o.value]?'  •'+cnt[o.value]:''); });
   }
-  function refreshMe(){ return call('apiMe', S.token).then(function(me){ S.me=me; fillTabs(); updateBadge(); }); }
+  function refreshMe(){ return call('apiMe', S.token).then(function(me){ S.me=me; updateBadge(); }).catch(function(){}); }
 
   /* ---------- views ---------- */
   function setView(v){
     S.view=v;
     ['grid','changes','people','mine'].forEach(function(n){ $(n+'View').classList.toggle('hidden', n!==v); });
-    $('btnChanges').classList.toggle('primary', v==='changes');
-    $('btnPeople').classList.toggle('primary', v==='people');
-    $('btnMine').classList.toggle('primary', v==='mine');
-    $('fab').classList.toggle('hidden', v!=='grid' || !S.me || !S.me.tabs.length);
+    $('btnChanges').classList.toggle('on', v==='changes'); $('btnPeople').classList.toggle('on', v==='people'); $('btnMine').classList.toggle('on', v==='mine');
+    var g=v==='grid';
+    $('fbar').classList.toggle('hidden', !g); if(!g) $('hint').classList.add('hidden'); else if(S.sel) showHint();
+    $('fab').classList.toggle('hidden', !g || !S.me || !S.me.tabs.length);
   }
-  $('btnChanges').onclick=function(){ if(S.view==='changes'){ setView('grid'); return;} setView('changes'); loadChanges(); };
-  $('btnPeople').onclick=function(){ if(S.view==='people'){ setView('grid'); return;} setView('people'); loadPeople(); };
-  $('btnMine').onclick=function(){ if(S.view==='mine'){ setView('grid'); return;} setView('mine'); renderMine(); };
+  $('btnChanges').onclick=function(){ if(S.view==='changes'){ setView('grid'); return;} fx.blur(); setView('changes'); loadChanges(); };
+  $('btnPeople').onclick=function(){ if(S.view==='people'){ setView('grid'); return;} fx.blur(); setView('people'); loadPeople(); };
+  $('btnMine').onclick=function(){ if(S.view==='mine'){ setView('grid'); return;} fx.blur(); setView('mine'); renderMine(); if(!Q.length) reloadTab(true).then(function(){ if(S.view==='mine') renderMine(); }); };
 
   /* ---------- grid ---------- */
+  function skeleton(){ var h='<div class="skel">'; for(var i=0;i<9;i++) h+='<div style="width:'+(40+((i*37)%55))+'%"></div>'; return h+'</div>'; }
   function openTab(tab){
     S.tab=tab; localStorage.setItem('ssp_tab', tab); $('tabSelect').value=tab; setView('grid');
-    $('gridHost').innerHTML='<div class="empty">Loading…</div>';
-    return call('apiGetTab', S.token, tab).then(function(d){ S.data=d; S.sel=null; renderGrid(); scrollToLatest(); }).catch(function(e){ $('gridHost').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+    S.data=null; S.sel=null; $('gridHost').innerHTML=skeleton(); clearBar();
+    return call('apiGetTab', S.token, tab).then(function(d){ if(S.tab!==tab) return; showTab(d); })
+      .catch(function(e){ $('gridHost').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
   }
+  function showTab(d){ S.data=d; S.sel=null; renderGrid(); scrollToLatest(); clearBar(); }
   function scrollToLatest(){
     var L=S.data&&S.data.layout; if(!L) return;
-    var tr=$('gridHost').querySelector('tr[data-r="'+Math.max(0,L.anchor-1)+'"]'); if(!tr) return;
+    var tr=S.trs[Math.max(0,L.anchor-1)]; if(!tr) return;
     var v=$('gridView'); v.scrollTop=Math.max(0, tr.offsetTop - v.clientHeight*0.55);
-    var td=tr.children[L.item]; if(td) v.scrollLeft=Math.max(0, td.offsetLeft - Math.round(38*S.z) - 8);
+    var td=tr.children[L.item]; if(td) v.scrollLeft=Math.max(0, td.offsetLeft - rnW() - 8);
   }
-  function reloadTab(){ var keep=S.sel; return call('apiGetTab', S.token, S.tab).then(function(d){ S.data=d; renderGrid(); if(keep) select(keep.r, keep.c, true); }); }
-  $('btnRefresh').onclick=function(){ reloadTab().then(function(){ if(S.me.admin) refreshMe(); toast('Up to date'); }).catch(function(e){toast(e.message);}); };
-  function applyZoom(){ document.documentElement.style.setProperty('--z', S.z); localStorage.setItem('ssp_z', S.z); }
-  $('zIn').onclick=function(){ S.z=Math.min(1.8, +(S.z+0.15).toFixed(2)); applyZoom(); renderGrid(); };
-  $('zOut').onclick=function(){ S.z=Math.max(0.6, +(S.z-0.15).toFixed(2)); applyZoom(); renderGrid(); };
+  // quietly fetch the tab again (keeps your place)
+  function reloadTab(quiet){
+    var tab=S.tab, keep=S.sel;
+    return call('apiGetTab', S.token, tab).then(function(d){
+      if(S.tab!==tab || Q.length) return;
+      S.data=d; renderGrid(); if(keep) select(keep.r, keep.c, true, true);
+    }).catch(function(e){ if(!quiet) toast(e.message); });
+  }
+  $('btnRefresh').onclick=function(){ if(Q.length){ toast('Saving first…'); return; } reloadTab().then(function(){ if(S.me.admin) refreshMe(); toast('Up to date'); }); };
+  function applyZoom(){ document.documentElement.style.setProperty('--z', S.z); localStorage.setItem('ssp_z2', S.z); }
+  $('zIn').onclick=function(){ S.z=Math.min(1.6, +(S.z+0.1).toFixed(2)); applyZoom(); renderGrid(); if(S.sel) select(S.sel.r,S.sel.c,true,true); };
+  $('zOut').onclick=function(){ S.z=Math.max(0.6, +(S.z-0.1).toFixed(2)); applyZoom(); renderGrid(); if(S.sel) select(S.sel.r,S.sel.c,true,true); };
   applyZoom();
+  function rnW(){ return Math.round(40*S.z); }
 
-  function pendingMap(){ var m={}; (S.data.pending||[]).forEach(function(p){ m[p.cell]=p; }); return m; }
-  var NUMRE=/^[\s(]*[-+]?[£$€]?\s?[\d,]*\.?\d+%?[)\s]*$/;
+  function pendingMap(){ var m={}; ((S.data&&S.data.pending)||[]).forEach(function(p){ if(!p.data || p.data.type!=='line') m[p.cell]=p; }); return m; }
+  var NUMRE=/^[\s(]*[-+]?[£$€]?\s?[-+]?[\d,]*\.?\d+%?[)\s]*$/;
 
+  function cellParts(r,c,pm){
+    var d=S.data, cols=d.values[0].length, ref=a1(r,c), p=pm[ref], v=p? p.asked : d.values[r][c], f=d.formulas[r][c];
+    var cls=[], st=[];
+    if(NUMRE.test(v)) cls.push('num');
+    else if(v && c+1<cols && !d.values[r][c+1] && !d.formulas[r][c+1] && !pm[a1(r,c+1)]) cls.push('spill');
+    if(f) cls.push('fx');
+    if(p) cls.push('pend');
+    var bg=d.bg[r][c]; if(bg && bg!=='#ffffff' && !p) st.push('background:'+bg);
+    var fc=d.color[r][c]; if(fc && fc!=='#000000' && !f && !p) st.push('color:'+fc);
+    if(d.bold[r][c]==='bold') st.push('font-weight:700');
+    var al=d.align[r][c]; if(al && /center|right|left/.test(al)) st.push('text-align:'+al.replace('general-',''));
+    return {v:v, cls:cls, st:st};
+  }
   function renderGrid(){
     var d=S.data; if(!d) return;
-    var pm=pendingMap();
-    var rows=d.values.length, cols=d.values[0].length;
-    var h=[];
-    var cw=[], tot=Math.round(38*S.z);
-    for(var c=0;c<cols;c++){ var w=Math.round(Math.max(46, Math.min(320, d.widths[c]||100))*S.z); cw.push(w); tot+=w; }
-    h.push('<table class="grid" style="width:'+tot+'px"><colgroup><col style="width:'+Math.round(38*S.z)+'px">');
+    var pm=pendingMap(), rows=d.values.length, cols=d.values[0].length, h=[], cw=[], tot=rnW(), c, r;
+    var itemC = d.layout ? d.layout.item-1 : -1;
+    for(c=0;c<cols;c++){ var w=Math.round(Math.max(c===itemC?150:48, Math.min(320, d.widths[c]||100))*S.z); cw.push(w); tot+=w; }
+    h.push('<table class="grid" style="width:'+tot+'px"><colgroup><col style="width:'+rnW()+'px">');
     for(c=0;c<cols;c++) h.push('<col style="width:'+cw[c]+'px">');
     h.push('</colgroup><thead><tr><th class="rn"></th>');
     for(c=0;c<cols;c++) h.push('<th data-h="'+c+'">'+colName(c)+'</th>');
     h.push('</tr></thead><tbody>');
-    for(var r=0;r<rows;r++){
+    for(r=0;r<rows;r++){
       h.push('<tr data-r="'+r+'"><th class="rn">'+(r+1)+'</th>');
       for(c=0;c<cols;c++){
-        var ref=a1(r,c), p=pm[ref], v=p? p.asked : d.values[r][c], f=d.formulas[r][c];
-        var cls=[], st=[];
-        var isNum=NUMRE.test(v);
-        if(isNum) cls.push('num');
-        else if(v && c+1<cols && !d.values[r][c+1] && !d.formulas[r][c+1] && !pm[a1(r,c+1)]) cls.push('spill');
-        if(f) cls.push('fx');
-        if(p) cls.push('pend');
-        var bg=d.bg[r][c]; if(bg && bg!=='#ffffff' && !p) st.push('background:'+bg);
-        var fc=d.color[r][c]; if(fc && fc!=='#000000' && !f) st.push('color:'+fc);
-        if(d.bold[r][c]==='bold') st.push('font-weight:700');
-        var al=d.align[r][c]; if(al && /center|right|left/.test(al)) st.push('text-align:'+al.replace('general-',''));
-        h.push('<td data-c="'+c+'"'+(cls.length?' class="'+cls.join(' ')+'"':'')+(st.length?' style="'+st.join(';')+'"':'')+'>'+esc(v)+'</td>');
+        var x=cellParts(r,c,pm);
+        h.push('<td'+(x.cls.length?' class="'+x.cls.join(' ')+'"':'')+(x.st.length?' style="'+x.st.join(';')+'"':'')+'>'+esc(x.v)+'</td>');
       }
       h.push('</tr>');
       if (d.layout && r===d.layout.anchor-1) ghostRows(h, cols);
     }
+    if (d.layout && d.layout.anchor<1) ghostRows(h, cols);
     h.push('</tbody></table>');
     $('gridHost').innerHTML=h.join('');
-    if(S.sel) select(S.sel.r,S.sel.c,true); else { $('refBox').textContent='–'; $('fxBox').textContent = S.me.admin ? 'Tap a cell to edit it.' : 'Tap a box to change it, or Add a line below.'; }
+    S.trs = $('gridHost').querySelectorAll('tbody tr[data-r]');
   }
+  function paint(r,c,pm){
+    var td=cellEl(r,c); if(!td) return;
+    pm=pm||pendingMap(); var x=cellParts(r,c,pm), keep=['sel','saving','typing'].filter(function(k){ return td.classList.contains(k); });
+    td.className=x.cls.concat(keep).join(' '); td.setAttribute('style', x.st.join(';')); td.textContent=x.v;
+  }
+  function paintAround(r,c){ var pm=pendingMap(); paint(r,c,pm); if(c>0) paint(r,c-1,pm); }
   function ghostRows(h, cols){
     var L=S.data.layout;
     (S.data.pending||[]).forEach(function(p){
@@ -327,54 +437,235 @@
       h.push('<tr class="ghost" data-line="'+esc(p.id)+'"><th class="rn">+</th>');
       for(var c=0;c<cols;c++){
         var t='';
-        if(c===L.item-1) t=p.data.item; else if(c===L.qty-1) t=p.data.qty; else if(c===L.price-1) t=S.me.admin?'tap to price':'waiting';
+        if(c===L.item-1) t=p.data.item; else if(c===L.qty-1) t=p.data.qty; else if(c===L.price-1) t=p.adding?'adding…':(S.me.admin?'tap to price':'waiting');
         h.push('<td'+(c===L.qty-1?' class="num"':'')+'>'+esc(t)+'</td>');
       }
       h.push('</tr>');
     });
   }
-  function cellEl(r,c){ var tr=$('gridHost').querySelector('tr[data-r="'+r+'"]'); return tr? tr.children[c+1] : null; }
-  function select(r,c,noScroll){
+  function cellEl(r,c){ var tr=S.trs[r]; return tr? tr.children[c+1] : null; }
+  function ensureVisible(r,c){
+    var el=cellEl(r,c); if(!el) return; var v=$('gridView');
+    var head=Math.round(26*S.z)+1, top=el.parentNode.offsetTop, bot=top+el.offsetHeight;
+    if(top-head < v.scrollTop) v.scrollTop=top-head-4; else if(bot > v.scrollTop+v.clientHeight-8) v.scrollTop=bot-v.clientHeight+40;
+    var left=el.offsetLeft, right=left+el.offsetWidth;
+    if(left-rnW() < v.scrollLeft) v.scrollLeft=left-rnW(); else if(right > v.scrollLeft+v.clientWidth) v.scrollLeft=right-v.clientWidth+4;
+  }
+
+  /* ---------- selecting + typing (the formula bar is the editor) ---------- */
+  var ED = { dirty:false, orig:'', r:-1, c:-1 };
+  function editText(r,c){ var d=S.data, p=pendingMap()[a1(r,c)], f=d.formulas[r][c]; return p ? p.asked : (S.me.admin && f ? f : d.values[r][c]); }
+  function canEdit(r,c){ return S.me.admin || !S.data.formulas[r][c]; }
+  function clearBar(){ $('refBox').textContent='–'; fx.value=''; fx.readOnly=true; ED.dirty=false; ED.r=-1; $('hint').classList.add('hidden'); $('fbar').classList.remove('editing'); }
+  function select(r,c,noScroll,keepText){
     var d=S.data; if(!d) return;
     r=Math.max(0,Math.min(d.values.length-1,r)); c=Math.max(0,Math.min(d.values[0].length-1,c));
-    var host=$('gridHost');
-    var old=host.querySelector('td.sel'); if(old) old.classList.remove('sel');
+    var host=$('gridHost'), old=host.querySelector('td.sel'); if(old){ old.classList.remove('sel'); old.classList.remove('typing'); }
     host.querySelectorAll('.hl').forEach(function(x){x.classList.remove('hl');});
     S.sel={r:r,c:c};
     var el=cellEl(r,c); if(!el) return;
     el.classList.add('sel'); el.parentNode.classList.add('hl');
     var th=host.querySelector('th[data-h="'+c+'"]'); if(th) th.classList.add('hl');
-    var ref=a1(r,c), p=pendingMap()[ref], f=d.formulas[r][c];
-    $('refBox').textContent=ref;
-    $('fxBox').textContent = p ? ('Waiting for approval: '+p.asked+'  (was '+(p.before||'empty')+')') : (S.me.admin && f ? f : d.values[r][c]);
-    if(!noScroll) el.scrollIntoView({block:'nearest',inline:'nearest'});
+    $('refBox').textContent=a1(r,c);
+    if(!keepText){
+      ED.r=r; ED.c=c; ED.dirty=false; ED.orig=editText(r,c);
+      fx.readOnly=!canEdit(r,c); fx.value = fx.readOnly ? d.values[r][c] : ED.orig;
+      if(document.activeElement===fx && !isTouch) fx.select();
+    }
+    showHint();
+    if(!noScroll) ensureVisible(r,c);
   }
+  function showHint(){
+    var h=$('hint'), r=S.sel.r, c=S.sel.c, p=pendingMap()[a1(r,c)];
+    if(S.view!=='grid'){ h.classList.add('hidden'); return; }
+    if(p){
+      h.className='hint';
+      if(S.me.admin) h.innerHTML='<span><b>'+esc(p.who)+'</b> wants <b>'+esc(p.asked)+'</b> (was '+esc(p.before||'empty')+')</span><span class="sp"></span>'+
+        (p.id?'<button class="btn sm good" data-h="ap">Approve</button><button class="btn sm bad" data-h="rj">Reject</button>':'');
+      else h.innerHTML='<span>Waiting for approval. It was <b>'+esc(p.before||'empty')+'</b>.</span><span class="sp"></span>'+(p.id?'<button class="btn sm" data-h="cx">Cancel</button>':'');
+      h.onclick=function(e){ var b=e.target.closest('[data-h]'); if(!b) return; e.preventDefault(); var k=b.getAttribute('data-h'); if(k==='ap') quickReview(p,'approve'); else if(k==='rj') rejectDialog(p, function(){}); else cancelMine(p); };
+    } else if(!canEdit(r,c)){
+      h.className='hint info'; h.innerHTML='This box is worked out automatically, so it updates by itself.'; h.onclick=null;
+    } else { h.className='hint hidden'; h.innerHTML=''; }
+  }
+  function beginTyping(focusOnly){
+    if(!S.sel || fx.readOnly) return;
+    if(document.activeElement!==fx) fx.focus();
+    if(!focusOnly){ var n=fx.value.length; try{ fx.setSelectionRange(n,n); }catch(e){} ED.dirty=true; }
+    $('fbar').classList.add('editing'); fitViewport();
+  }
+  // tap/click a box
+  $('gridHost').addEventListener('mousedown', function(e){ if(document.activeElement===fx && e.target.closest('td')) e.preventDefault(); });
   $('gridHost').addEventListener('click', function(e){
-    var td=e.target.closest('td'); if(!td) return;
+    var td=e.target.closest('td'); if(!td || !S.data) return;
     var gl=td.parentNode.getAttribute('data-line');
-    if(gl){ var pl=(S.data.pending||[]).filter(function(x){return x.id===gl;})[0]; if(!pl) return;
-      if(S.me.admin){ lineDialog(pl, function(msg){ toast(msg); refreshMe(); reloadTab(); }); }
-      else toast('Waiting for approval: '+pl.data.item+' x '+pl.data.qty);
+    if(gl){ commit(); var pl=(S.data.pending||[]).filter(function(x){return x.id===gl;})[0]; if(!pl) return;
+      if(S.me.admin && !pl.adding) lineDialog(pl, function(){});
+      else toast(pl.adding?'Adding…':'Waiting for approval: '+pl.data.item+' x '+pl.data.qty);
       return; }
-    var r=+td.parentNode.getAttribute('data-r'), c=+td.getAttribute('data-c');
+    var r=+td.parentNode.getAttribute('data-r'), c=td.cellIndex-1;
     var same = S.sel && S.sel.r===r && S.sel.c===c;
-    select(r,c,true);
-    if(isTouch || same) openEditor(r,c);
+    if(!same) commit();
+    select(r,c,false);
+    if(fx.readOnly){ if(document.activeElement===fx) fx.blur(); return; }
+    if(isTouch){ fx.focus(); try{ fx.setSelectionRange(0, fx.value.length); }catch(e2){} $('fbar').classList.add('editing'); fitViewport(); }
+    else if(same){ beginTyping(); }
+    else { fx.focus(); fx.select(); $('fbar').classList.add('editing'); }
   });
-  $('gridHost').addEventListener('dblclick', function(e){ var td=e.target.closest('td'); if(!td || td.parentNode.getAttribute('data-line')) return; openEditor(+td.parentNode.getAttribute('data-r'), +td.getAttribute('data-c')); });
+  $('gridHost').addEventListener('dblclick', function(e){ var td=e.target.closest('td'); if(!td || td.parentNode.getAttribute('data-line')) return; beginTyping(); });
+
+  fx.addEventListener('focus', function(){ if(!fx.readOnly) $('fbar').classList.add('editing'); fitViewport(); });
+  fx.addEventListener('input', function(){
+    if(!S.sel) return; ED.dirty=true;
+    var el=cellEl(S.sel.r,S.sel.c); if(el){ el.textContent=fx.value; el.classList.add('typing'); }
+  });
+  fx.addEventListener('blur', function(){
+    setTimeout(function(){ if(document.activeElement!==fx){ commit(); $('fbar').classList.remove('editing'); fitViewport(); } }, 0);
+  });
+  fx.addEventListener('keydown', function(e){
+    if(!S.sel) return;
+    var k=e.key, r=S.sel.r, c=S.sel.c;
+    if(e.isComposing) return;
+    if(k==='Enter'){ e.preventDefault(); commit(); select(e.shiftKey?r-1:r+1, c); keepTyping(); }
+    else if(k==='Tab'){ e.preventDefault(); commit(); select(r, e.shiftKey?c-1:c+1); keepTyping(); }
+    else if(k==='Escape'){ e.preventDefault(); revert(); if(isTouch) fx.blur(); else fx.select(); }
+    else if(!ED.dirty && !isTouch){
+      var mv={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[k];
+      if(mv){ e.preventDefault(); select(r+mv[0], c+mv[1]); fx.select(); }
+      else if(k==='Delete'){ e.preventDefault(); fx.value=''; ED.dirty=true; commit(); select(r,c,true); fx.select(); }
+      else if(k==='F2'){ e.preventDefault(); beginTyping(); }
+    } else if(ED.dirty && (k==='ArrowUp'||k==='ArrowDown') && !isTouch){ e.preventDefault(); commit(); select(k==='ArrowUp'?r-1:r+1, c); keepTyping(); }
+  });
+  function keepTyping(){ if(fx.readOnly) return; try{ fx.setSelectionRange(0, fx.value.length); }catch(e){ fx.select(); } }
+  $('fxOk').addEventListener('mousedown', function(e){ e.preventDefault(); });
+  $('fxOk').onclick=function(){ if(!S.sel) return; var r=S.sel.r,c=S.sel.c; commit(); select(r+1,c); keepTyping(); };
+  $('fxCancel').addEventListener('mousedown', function(e){ e.preventDefault(); });
+  $('fxCancel').onclick=function(){ revert(); fx.blur(); };
+  // typing on desktop with nothing focused jumps into the bar
   document.addEventListener('keydown', function(e){
     if(S.view!=='grid' || !S.sel || $('modalHost').firstChild || $('app').classList.contains('hidden')) return;
-    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA') return;
-    var k=e.key, r=S.sel.r, c=S.sel.c;
-    if(k==='ArrowUp'){select(r-1,c);e.preventDefault();}
-    else if(k==='ArrowDown'){select(r+1,c);e.preventDefault();}
-    else if(k==='ArrowLeft'){select(r,c-1);e.preventDefault();}
-    else if(k==='ArrowRight'||k==='Tab'){select(r,c+1);e.preventDefault();}
-    else if(k==='Enter'||k==='F2'){openEditor(r,c);e.preventDefault();}
-    else if(k.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey){ openEditor(r,c,k); e.preventDefault(); }
+    var t=e.target.tagName; if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA') return;
+    if(/^Arrow/.test(e.key)||e.key==='Enter'||e.key==='Tab'||e.key==='F2'||e.key==='Delete'){ fx.focus(); fx.select(); fx.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,shiftKey:e.shiftKey})); e.preventDefault(); }
+    else if(e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey && !fx.readOnly){ fx.focus(); fx.value=''; }
   });
 
-  /* ---------- modal ---------- */
+  function revert(){
+    if(!S.sel) return; ED.dirty=false;
+    var r=S.sel.r, c=S.sel.c; fx.value = fx.readOnly ? S.data.values[r][c] : ED.orig;
+    var el=cellEl(r,c); if(el){ el.classList.remove('typing'); paintAround(r,c); }
+  }
+
+  /* ---------- saving: shows straight away, sends in the background ---------- */
+  function commit(){
+    if(!ED.dirty || ED.r<0 || !S.data) { ED.dirty=false; return; }
+    var r=ED.r, c=ED.c, text=fx.value, d=S.data, ref=a1(r,c), tab=S.tab;
+    ED.dirty=false;
+    var el=cellEl(r,c); if(el) el.classList.remove('typing');
+    if(text===ED.orig){ paintAround(r,c); return; }
+    if(!S.me.admin && d.formulas[r][c]){ paintAround(r,c); return; }
+    ED.orig=text;
+    if(S.me.admin){
+      var prevV=d.values[r][c], prevF=d.formulas[r][c];
+      if(text.trim().charAt(0)==='='){ d.formulas[r][c]=text.trim(); var v=evalF(text.trim()); d.values[r][c]= v===null ? '…' : fmtLike(prevV, v); }
+      else { d.formulas[r][c]=''; d.values[r][c]=text; }
+      var ch=recalc(); paintAround(r,c); ch.forEach(function(x){ paint(x[0],x[1]); });
+      if(el) el.classList.add('saving');
+      enqueue('apiEdit', [S.token, tab, ref, text], function(res){
+        var e2=cellEl(r,c); if(e2 && S.tab===tab) e2.classList.remove('saving');
+        if(S.tab!==tab || !S.data) return;
+        if(res && res.formula!==undefined) S.data.formulas[r][c]=res.formula;
+        if(res && res.values && !Q.some(function(j){ return j.fn==='apiEdit'; })) mergeValues(res.values);
+      }, function(){
+        if(S.tab!==tab || !S.data) return;
+        S.data.values[r][c]=prevV; S.data.formulas[r][c]=prevF; var e3=cellEl(r,c); if(e3) e3.classList.remove('saving'); paintAround(r,c); recalc().forEach(function(x){ paint(x[0],x[1]); });
+        if(S.sel && S.sel.r===r && S.sel.c===c) select(r,c,true);
+      });
+    } else {
+      var list=d.pending||(d.pending=[]), p=pendingMap()[ref];
+      if(p){ p.asked=text; } else { p={id:null, cell:ref, asked:text, before:d.values[r][c], who:S.me.name, tab:tab, status:'Pending'}; list.push(p); }
+      paintAround(r,c); if(el) el.classList.add('saving');
+      enqueue('apiEdit', [S.token, tab, ref, text], function(res){
+        p.id=res.id||p.id; var e2=cellEl(r,c); if(e2 && S.tab===tab) e2.classList.remove('saving');
+        if(S.sel && S.sel.r===r && S.sel.c===c && S.tab===tab) showHint();
+      }, function(){
+        var i=list.indexOf(p); if(i>=0) list.splice(i,1); if(S.tab===tab){ var e3=cellEl(r,c); if(e3) e3.classList.remove('saving'); paintAround(r,c); }
+      });
+    }
+  }
+  function mergeValues(vals){
+    var d=S.data, pm=pendingMap();
+    for(var r=0;r<vals.length && r<d.values.length;r++) for(var c=0;c<vals[r].length && c<d.values[r].length;c++){
+      if(d.values[r][c]!==vals[r][c]){ d.values[r][c]=vals[r][c]; paint(r,c,pm); if(c>0) paint(r,c-1,pm); }
+    }
+    if(S.sel && document.activeElement!==fx) select(S.sel.r,S.sel.c,true);
+    else if(S.sel && !ED.dirty && fx.readOnly) fx.value=d.values[S.sel.r][S.sel.c];
+  }
+
+  /* ---------- quick maths so totals change the instant you type (Google confirms a moment later) ---------- */
+  function num(s){ s=String(s==null?'':s).trim(); if(s==='') return 0; var neg=/^\(.*\)$/.test(s); s=s.replace(/[£$€,\s()]/g,''); var pct=/%$/.test(s); if(pct) s=s.slice(0,-1); if(!/^[-+]?\d*\.?\d+$/.test(s)) return NaN; var n=+s; if(pct) n/=100; return neg?-n:n; }
+  function evalF(f){
+    var d=S.data, src=f.slice(1), out='', re=/\s*(?:(\$?[A-Za-z]{1,3}\$?\d+)(?::(\$?[A-Za-z]{1,3}\$?\d+))?|(\d+\.?\d*|\.\d+)|(SUM|MIN|MAX|AVERAGE)\s*\(|([-+*\/(),^]))/gy, m, pos=0;
+    var val=function(ref){ var x=parseA1(ref); if(!x || x.r>=d.values.length || x.c>=d.values[0].length) return 0; return num(d.values[x.r][x.c]); };
+    while(pos<src.length){
+      re.lastIndex=pos; m=re.exec(src); if(!m) { if(/^\s*$/.test(src.slice(pos))) break; return null; }
+      pos=re.lastIndex;
+      if(m[1] && m[2]){ var A=parseA1(m[1]), B=parseA1(m[2]); if(!A||!B) return null; var arr=[];
+        for(var r=Math.min(A.r,B.r);r<=Math.max(A.r,B.r);r++) for(var c=Math.min(A.c,B.c);c<=Math.max(A.c,B.c);c++){ if(r<d.values.length&&c<d.values[0].length){ var s=d.values[r][c]; if(s!==''){ var n=num(s); if(!isNaN(n)) arr.push(n); } } }
+        out+='['+arr.join(',')+']'; }
+      else if(m[1]){ var v=val(m[1]); if(isNaN(v)) return null; out+='('+v+')'; }
+      else if(m[3]) out+=m[3];
+      else if(m[4]) out+='F.'+m[4].toUpperCase()+'(';
+      else if(m[5]) out+= m[5]==='^' ? '**' : m[5];
+    }
+    var F={ flat:function(a){ var o=[]; a.forEach(function(x){ o=o.concat(Array.isArray(x)?x:[x]); }); return o; } };
+    F.SUM=function(){ return F.flat([].slice.call(arguments)).reduce(function(a,b){return a+b;},0); };
+    F.MIN=function(){ var a=F.flat([].slice.call(arguments)); return a.length?Math.min.apply(null,a):0; };
+    F.MAX=function(){ var a=F.flat([].slice.call(arguments)); return a.length?Math.max.apply(null,a):0; };
+    F.AVERAGE=function(){ var a=F.flat([].slice.call(arguments)); return a.length?F.SUM(a)/a.length:0; };
+    try{ var res=Function('F','"use strict";return ('+out+');')(F); return (typeof res==='number' && isFinite(res)) ? res : null; }catch(e){ return null; }
+  }
+  function fmtLike(prev, n){
+    prev=String(prev||''); var sym=(/[£$€]/.exec(prev)||[''])[0], dec=(/\.(\d+)/.exec(prev)||['',''])[1].length;
+    if(!prev) dec = n%1 ? 2 : 0;
+    var commas=/\d,\d/.test(prev);
+    var s=Math.abs(n).toFixed(dec); if(commas){ var p=s.split('.'); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); s=p.join('.'); }
+    return (n<0?'-':'')+sym+s;
+  }
+  function recalc(){
+    var d=S.data, changed=[], seen={};
+    if(!S.me.admin) return changed;
+    for(var pass=0;pass<4;pass++){
+      var any=false;
+      for(var r=0;r<d.formulas.length;r++) for(var c=0;c<d.formulas[r].length;c++){
+        var f=d.formulas[r][c]; if(!f || f.charAt(0)!=='=') continue;
+        var v=evalF(f); if(v===null) continue;
+        var s=fmtLike(d.values[r][c], v);
+        if(num(d.values[r][c])!==v && s!==d.values[r][c]){ d.values[r][c]=s; any=true; if(!seen[r+','+c]){ seen[r+','+c]=1; changed.push([r,c]); } }
+      }
+      if(!any) break;
+    }
+    return changed;
+  }
+
+  /* ---------- quick approve / cancel from the bar ---------- */
+  function quickReview(p, action){
+    var x=parseA1(p.cell), tab=S.tab;
+    removePending(p);
+    if(action==='approve' && x){ S.data.values[x.r][x.c]=p.asked; S.data.formulas[x.r][x.c]=''; recalc().forEach(function(y){ paint(y[0],y[1]); }); }
+    if(x){ paintAround(x.r,x.c); if(S.sel) select(S.sel.r,S.sel.c,true); }
+    bumpPending(-1, p.tab||tab);
+    toast(action==='approve'?'Approved':'Rejected');
+    enqueue('apiReview', [S.token, p.id, action], function(){ if(!Q.length && S.tab===tab) reloadTab(true); }, function(){ reloadTab(true); refreshMe(); });
+  }
+  function cancelMine(p){
+    var x=parseA1(p.cell); removePending(p); if(x){ paintAround(x.r,x.c); if(S.sel) select(S.sel.r,S.sel.c,true); }
+    toast('Cancelled');
+    enqueue('apiCancelMine', [S.token, p.id], null, function(){ reloadTab(true); });
+  }
+  function removePending(p){ var l=S.data&&S.data.pending||[]; var i=l.indexOf(p); if(i<0) l.forEach(function(q,j){ if(q.id===p.id) i=j; }); if(i>=0) l.splice(i,1); }
+  function bumpPending(n, tab){ if(!S.me.admin) return; S.me.pending=Math.max(0,(S.me.pending||0)+n); var m=S.me.pendingByTab||(S.me.pendingByTab={}); if(tab) m[tab]=Math.max(0,(m[tab]||0)+n); updateBadge(); }
+
+  /* ---------- sheets (pop-ups) ---------- */
   function modal(html, onReady){
     var host=$('modalHost');
     host.innerHTML='<div class="scrim"><div class="sheet" role="dialog" aria-modal="true">'+html+'</div></div>';
@@ -385,191 +676,177 @@
   }
   function closeModal(){ $('modalHost').innerHTML=''; }
 
-  function openEditor(r,c,firstKey){
-    var d=S.data, ref=a1(r,c), cur=d.values[r][c], f=d.formulas[r][c], p=pendingMap()[ref], admin=S.me.admin;
-    var label = S.tab+' · '+ref;
-    if(!admin && f){
-      modal('<h3>'+esc(label)+'</h3><div class="sub">This cell is worked out automatically.</div>'+
-        '<div class="kv"><div>Shows</div><div><b>'+esc(cur)+'</b></div></div>'+
-        '<div class="note">It updates by itself when the numbers it uses change, so it can\'t be typed over.</div>'+
-        '<div class="row"><button data-x="close">OK</button></div>', function(m){ m.querySelector('[data-x=close]').onclick=closeModal; });
-      return;
-    }
-    var start = firstKey!=null ? firstKey : (p ? p.asked : (admin && f ? f : cur));
-    var info='';
-    if(p) info+='<div class="note">Waiting for approval'+(admin?' from '+esc(p.who):'')+': <b>'+esc(p.asked)+'</b> (was '+esc(p.before||'empty')+')</div>';
-    if(admin && f) info+='<div class="note">This cell has a formula. Typing a plain value replaces it.</div>';
-    modal('<h3>'+esc(label)+'</h3><div class="sub">'+(admin?'Your edit saves straight away.':'Your change is sent to the admin to approve.')+'</div>'+
-      '<div class="kv"><div>Now</div><div><b>'+esc(cur||'(empty)')+'</b></div></div>'+ info +
-      '<input id="edVal" autocomplete="off" enterkeyhint="done">'+
-      '<div class="err" id="edErr"></div>'+
-      '<div class="row">'+(p&&admin?'<button data-x="rev">Review change</button>':'')+'<button data-x="close">Cancel</button><button class="primary" data-x="save">'+(admin?'Save':'Send for approval')+'</button></div>',
-      function(m){
-        var inp=m.querySelector('#edVal'); inp.value=start;
-        setTimeout(function(){ inp.focus(); if(firstKey==null) inp.select(); else { var n=inp.value.length; inp.setSelectionRange(n,n);} }, 30);
-        m.querySelector('[data-x=close]').onclick=closeModal;
-        var rv=m.querySelector('[data-x=rev]'); if(rv) rv.onclick=function(){ closeModal(); setView('changes'); S.changesMode='pending'; loadChanges(); };
-        var save=m.querySelector('[data-x=save]');
-        var go=function(){
-          if(inp.value===String(p?p.asked:(admin&&f?f:cur))){ closeModal(); return; }
-          save.disabled=true;
-          call('apiEdit', S.token, S.tab, ref, inp.value).then(function(res){
-            closeModal(); toast(res.direct?'Saved':'Sent to the admin for approval');
-            return reloadTab().then(function(){ select(Math.min(r+1, S.data.values.length-1), c, isTouch); if(admin) refreshMe(); });
-          }).catch(function(e){ save.disabled=false; m.querySelector('#edErr').textContent=e.message; });
-        };
-        save.onclick=go;
-        inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } });
-      });
-  }
-
   /* ---------- add a line ---------- */
+  $('fab').onclick=function(){ commit(); addLineDialog(); };
   function addLineDialog(){
     var items=(S.data&&S.data.items)||[];
-    modal('<h3>Add a line</h3><div class="sub">'+(S.me.admin?'It goes straight under the last line in '+esc(S.tab)+'.':'Just what it is and how many. The price gets added when it\'s approved.')+'</div>'+
-      '<div class="field"><label for="alItem">What is it?</label><input id="alItem" class="big" list="alList" autocomplete="off" autocapitalize="characters" placeholder="e.g. HALL OF FAME"><datalist id="alList">'+
+    modal('<h3>Add a line</h3><div class="sub">'+(S.me.admin?'Goes under the last line in '+esc(S.tab)+'.':'Just what it is and how many. The price is added when it\'s approved.')+'</div>'+
+      '<div class="field"><label class="lbl" for="alItem">What is it?</label><input class="inp" id="alItem" list="alList" autocomplete="off" autocapitalize="characters" enterkeyhint="next" placeholder="e.g. HALL OF FAME"><datalist id="alList">'+
         items.map(function(i){return '<option value="'+esc(i)+'">';}).join('')+'</datalist></div>'+
-      '<div class="field"><label>How many?</label><div class="stepper"><button type="button" data-x="minus" aria-label="One less">−</button><input id="alQty" inputmode="numeric" value="1"><button type="button" data-x="plus" aria-label="One more">+</button></div></div>'+
+      '<div class="field"><label class="lbl">How many?</label><div class="stepper"><button type="button" data-x="minus" aria-label="One less">−</button><input class="inp" id="alQty" inputmode="numeric" enterkeyhint="send" value="1"><button type="button" data-x="plus" aria-label="One more">+</button></div></div>'+
       '<div class="err" id="alErr"></div>'+
-      '<div class="row"><button data-x="close">Cancel</button><button class="primary" data-x="ok">'+(S.me.admin?'Add':'Send')+'</button></div>', function(m){
+      '<div class="row"><button class="btn" data-x="close">Cancel</button><button class="btn primary" data-x="ok">'+(S.me.admin?'Add line':'Send')+'</button></div>', function(m){
         var it=m.querySelector('#alItem'), q=m.querySelector('#alQty');
-        setTimeout(function(){ it.focus(); },60);
+        it.focus();
         m.querySelector('[data-x=minus]').onclick=function(){ q.value=Math.max(1,(parseInt(q.value,10)||1)-1); };
         m.querySelector('[data-x=plus]').onclick=function(){ q.value=(parseInt(q.value,10)||0)+1; };
         m.querySelector('[data-x=close]').onclick=closeModal;
-        var ok=m.querySelector('[data-x=ok]');
-        var go=function(){ ok.disabled=true;
-          call('apiAddLine', S.token, S.tab, it.value, q.value).then(function(r){ closeModal(); toast(r.direct?'Added':'Sent. You\'ll see it in yellow until it\'s approved.'); if(S.me.admin) refreshMe(); return reloadTab().then(scrollToLatest); })
-            .catch(function(e){ ok.disabled=false; m.querySelector('#alErr').textContent=e.message; }); };
-        ok.onclick=go;
+        var go=function(){
+          var item=it.value.trim(), qty=Number(String(q.value).replace(/,/g,''));
+          if(!item){ m.querySelector('#alErr').textContent='Type what it is.'; it.focus(); return; }
+          if(!(qty>0)){ m.querySelector('#alErr').textContent='How many needs to be a number.'; q.focus(); return; }
+          closeModal(); addLineNow(item, qty);
+        };
+        m.querySelector('[data-x=ok]').onclick=go;
         it.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); q.focus(); q.select(); } });
         q.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } });
       });
   }
+  function addLineNow(item, qty){
+    var tab=S.tab, d=S.data; if(!d) return;
+    var g={ id:'tmp'+Date.now(), adding:S.me.admin, who:S.me.name, tab:tab, status:'Pending', data:{type:'line', item:item, qty:qty} };
+    (d.pending||(d.pending=[])).push(g);
+    renderGrid(); if(S.sel) select(S.sel.r,S.sel.c,true,true);
+    var gr=$('gridHost').querySelector('tr[data-line="'+g.id+'"]'); if(gr){ var v=$('gridView'); if(gr.offsetTop<v.scrollTop+30||gr.offsetTop>v.scrollTop+v.clientHeight-60) v.scrollTop=gr.offsetTop-v.clientHeight*0.5; }
+    toast(S.me.admin?'Adding…':'Sent. It stays yellow until it\'s approved.');
+    enqueue('apiAddLine', [S.token, tab, item, qty], function(res){
+      if(res.id) g.id=res.id;
+      if(S.me.admin){ if(!Q.length && S.tab===tab) reloadTab(true); }
+      else if(S.tab===tab){ renderGrid(); if(S.sel) select(S.sel.r,S.sel.c,true,true); }
+    }, function(){ removePending(g); if(S.tab===tab){ renderGrid(); if(S.sel) select(S.sel.r,S.sel.c,true,true); } });
+  }
   function money(n){ return (Math.round(n*100)/100).toLocaleString(); }
   function lineDialog(c, after){
-    modal('<h3>'+esc(c.who)+' added a line</h3><div class="sub">'+esc(c.tab)+' · '+esc(c.when)+'. Put the price in and it goes under their last line with the total worked out.</div>'+
-      '<div class="linefields"><div><label>Item</label><input id="lnItem"></div><div><label>Qty</label><input id="lnQty" inputmode="decimal"></div><div><label>Price each</label><input id="lnPrice" inputmode="decimal" placeholder="price"></div></div>'+
-      '<div class="tot" id="lnTot"></div><div class="err" id="lnErr"></div>'+
-      '<div class="row"><button class="danger" data-x="rej">Reject</button><button data-x="close">Later</button><button class="good" data-x="ok">Approve</button></div>', function(m){
-        var I=m.querySelector('#lnItem'), Q=m.querySelector('#lnQty'), P=m.querySelector('#lnPrice'), T=m.querySelector('#lnTot');
-        I.value=c.data.item; Q.value=c.data.qty; P.value=c.suggest!==undefined && c.suggest!==''?c.suggest:'';
-        var upd=function(){ var q=parseFloat(Q.value), p=parseFloat(String(P.value).replace(/[£$€,]/g,'')); T.textContent = (q>0 && !isNaN(p)) ? ('Total: '+money(q*p)) : 'No price yet. You can still approve and add it later.'; };
-        [Q,P].forEach(function(x){ x.addEventListener('input',upd); }); upd();
-        setTimeout(function(){ P.focus(); P.select(); },60);
+    modal('<h3>'+esc(c.who)+' added a line</h3><div class="sub">'+esc(c.tab)+(c.when?' · '+esc(c.when):'')+'. Add the price and it goes under their last line with the total worked out.</div>'+
+      '<div class="linefields"><div><label class="lbl">Item</label><input class="inp" id="lnItem"></div><div><label class="lbl">Qty</label><input class="inp" id="lnQty" inputmode="decimal"></div><div><label class="lbl">Price each</label><input class="inp" id="lnPrice" inputmode="decimal" enterkeyhint="done" placeholder="0"></div></div>'+
+      '<div class="tot" id="lnTot"></div>'+
+      '<div class="row"><button class="btn bad" data-x="rej">Reject</button><button class="btn" data-x="close">Later</button><button class="btn good" data-x="ok">Approve</button></div>', function(m){
+        var I=m.querySelector('#lnItem'), Qy=m.querySelector('#lnQty'), P=m.querySelector('#lnPrice'), T=m.querySelector('#lnTot');
+        I.value=c.data.item; Qy.value=c.data.qty; P.value=c.suggest!==undefined && c.suggest!==''?c.suggest:'';
+        var upd=function(){ var q=parseFloat(Qy.value), p=parseFloat(String(P.value).replace(/[£$€,]/g,'')); T.textContent = (q>0 && !isNaN(p)) ? ('Total '+money(q*p)) : 'No price yet. You can still approve and add it later.'; };
+        [Qy,P].forEach(function(x){ x.addEventListener('input',upd); }); upd();
+        P.focus(); P.select();
         m.querySelector('[data-x=close]').onclick=closeModal;
         m.querySelector('[data-x=rej]').onclick=function(){ closeModal(); rejectDialog(c, after); };
-        var ok=m.querySelector('[data-x=ok]');
-        var go=function(){ ok.disabled=true;
-          call('apiReview', S.token, c.id, 'approve', {item:I.value, qty:Q.value, price:P.value}).then(function(){ closeModal(); after('Added to '+c.tab); })
-            .catch(function(e){ ok.disabled=false; m.querySelector('#lnErr').textContent=e.message; }); };
-        ok.onclick=go;
+        var go=function(){
+          closeModal(); var tab=S.tab;
+          markDone(c); toast('Added to '+c.tab);
+          enqueue('apiReview', [S.token, c.id, 'approve', {item:I.value, qty:Qy.value, price:P.value}], function(){ after && after(); if(!Q.length && S.view==='grid' && S.tab===tab) reloadTab(true); }, function(){ reloadTab(true); refreshMe(); });
+        };
+        m.querySelector('[data-x=ok]').onclick=go;
         P.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } });
+      });
+  }
+  // take an approved/rejected change off the screen right away
+  function markDone(c){
+    removePending(c); bumpPending(-1, c.tab);
+    if(S.view==='grid' && S.data){ renderGrid(); if(S.sel) select(S.sel.r,S.sel.c,true,true); }
+    var card=document.querySelector('.card[data-id="'+c.id+'"]'); if(card){ card.classList.add('gone'); setTimeout(function(){ card.remove(); if(!document.querySelector('#changesList .card')) $('changesList').insertAdjacentHTML('beforeend','<div class="empty">Nothing waiting. All caught up.</div>'); }, 200); }
+  }
+  function rejectDialog(c, after){
+    modal('<h3>Reject this?</h3><div class="sub">'+esc(c.who)+' asked for <b>'+esc(c.data&&c.data.type==='line'?c.data.item+' x '+c.data.qty:c.asked)+'</b>. The sheet stays as it is.</div>'+
+      '<input class="inp" id="rjNote" placeholder="Reason (optional, they\'ll see it)">'+
+      '<div class="row"><button class="btn" data-x="close">Cancel</button><button class="btn" style="background:var(--bad);color:#fff" data-x="ok">Reject</button></div>', function(m){
+        m.querySelector('[data-x=close]').onclick=closeModal;
+        m.querySelector('[data-x=ok]').onclick=function(){
+          var note=m.querySelector('#rjNote').value; closeModal();
+          var x=c.cell&&parseA1(c.cell); markDone(c); if(x && S.data && S.view==='grid'){ paintAround(x.r,x.c); if(S.sel) select(S.sel.r,S.sel.c,true); }
+          toast('Rejected');
+          enqueue('apiReview', [S.token, c.id, 'reject', null, note], function(){ after && after(); }, function(){ reloadTab(true); refreshMe(); });
+        };
       });
   }
 
   /* ---------- my changes (person) ---------- */
   function renderMine(){
-    var list=(S.data&&S.data.mine)||[], h=['<h3 style="margin:4px 0 12px">My changes on '+esc(S.tab||'')+'</h3>'];
-    if(!list.length) h.push('<div class="empty">Nothing yet. Tap any cell in your sheet to change it.</div>');
+    var list=((S.data&&S.data.mine)||[]).slice(), h=['<div class="lhead"><h2>My changes</h2><span class="meta">'+esc(S.tab||'')+'</span></div>'];
+    (S.data&&S.data.pending||[]).forEach(function(p){ if(!p.id || !list.some(function(x){return x.id===p.id;})) list.unshift({id:p.id,cell:p.cell,before:p.before,asked:p.data&&p.data.type==='line'?p.data.item+' x '+p.data.qty:p.asked,status:'Pending',data:p.data,when:'Just now'}); });
+    if(!list.length) h.push('<div class="empty">Nothing yet. Tap any box in your sheet to change it.</div>');
     list.forEach(function(c){
       var isLine=c.data&&c.data.type==='line';
-      h.push('<div class="item"><div class="top"><span class="where">'+(isLine?'New line':esc(c.cell))+'</span><span class="pill '+esc(c.status.split(' ')[0])+'">'+esc(c.status)+'</span></div>'+
+      h.push('<div class="card"><div class="top2"><span class="who">'+(isLine?'New line':esc(c.cell))+'</span><span class="pill '+esc(String(c.status).split(' ')[0])+'">'+esc(c.status)+'</span></div>'+
         '<div class="chg">'+(isLine?'':'<span class="old">'+esc(c.before||'empty')+'</span>→')+'<span class="new">'+esc(c.asked)+'</span>'+
         (c.final && c.final!==c.asked ? '<span>admin set it to <b>'+esc(c.final)+'</b></span>':'')+'</div>'+
-        '<div class="meta">'+esc(c.when)+(c.note && c.status==='Rejected'?' · '+esc(c.note):'')+'</div>'+
-        (c.status==='Pending'?'<div class="acts" style="margin-top:8px"><button data-cancel="'+esc(c.id)+'">Cancel this change</button></div>':'')+'</div>');
+        '<div class="meta">'+esc(c.when||'')+(c.note && c.status==='Rejected'?' · '+esc(c.note):'')+'</div></div>');
     });
     $('mineList').innerHTML=h.join('');
-    $('mineList').querySelectorAll('[data-cancel]').forEach(function(b){
-      b.onclick=function(){ b.disabled=true; call('apiCancelMine', S.token, b.getAttribute('data-cancel')).then(function(){ toast('Cancelled'); return reloadTab(); }).then(renderMine).catch(function(e){ b.disabled=false; toast(e.message); }); };
-    });
   }
 
   /* ---------- admin: changes ---------- */
+  var CH=[];
   function loadChanges(){
-    $('changesList').innerHTML='<div class="empty">Loading…</div>';
+    $('changesList').innerHTML='<div class="lhead"><h2>Changes</h2></div>'+skeleton();
     return call('apiChanges', S.token, S.changesMode).then(renderChanges).catch(function(e){ $('changesList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
   }
   function renderChanges(list){
-    var pend=S.changesMode==='pending';
-    var h=['<div class="seg"><button data-m="pending" class="'+(pend?'on':'')+'">Waiting</button><button data-m="history" class="'+(!pend?'on':'')+'">History</button>'+
-      '<span style="flex:1"></span>'+(pend&&list.length>1?'<button class="good" id="apAll">Approve all '+list.length+'</button>':'')+'<button data-x="back">Back to sheet</button></div>'];
+    CH=list; var pend=S.changesMode==='pending';
+    if(pend){ S.me.pending=list.length; var m={}; list.forEach(function(c){ m[c.tab]=(m[c.tab]||0)+1; }); S.me.pendingByTab=m; updateBadge(); }
+    var h=['<div class="lhead"><h2>Changes</h2><div class="seg"><button data-m="pending" class="'+(pend?'on':'')+'">Waiting</button><button data-m="history" class="'+(!pend?'on':'')+'">History</button></div></div>'];
+    if(pend && list.length>1) h.push('<div style="margin:-4px 0 14px"><button class="btn good sm" id="apAll">Approve all '+list.length+'</button></div>');
     if(!list.length) h.push('<div class="empty">'+(pend?'Nothing waiting. All caught up.':'No history yet.')+'</div>');
     list.forEach(function(c){
-      var st=c.status;
-      if(c.data && c.data.type==='line'){
-        h.push('<div class="item"><div class="top"><span><span class="where">'+esc(c.who)+'</span> added a line · <a href="#" data-go="'+esc(c.tab)+'|">'+esc(c.tab)+'</a></span>'+
-          '<span class="meta">'+esc(c.when)+(pend?'':' · <span class="pill '+esc(st.split(' ')[0])+'">'+esc(st)+'</span>')+'</span></div>'+
-          '<div class="chg"><span class="new">'+esc(c.data.item)+' × '+esc(c.data.qty)+'</span>'+(!pend&&c.final?'<span>→ '+esc(c.final)+'</span>':'')+
+      var st=c.status, isLine=c.data && c.data.type==='line';
+      h.push('<div class="card" data-id="'+esc(c.id)+'"><div class="top2"><span><span class="who">'+esc(c.who)+'</span> · <a href="#" data-go="'+esc(c.tab)+'|'+(isLine?'':esc(c.cell))+'">'+esc(c.tab)+(isLine?'':' '+esc(c.cell))+'</a></span>'+
+        '<span class="meta">'+esc(c.when)+(pend?'':' <span class="pill '+esc(st.split(' ')[0])+'">'+esc(st)+'</span>')+'</span></div>');
+      if(isLine){
+        h.push('<div class="chg"><span class="meta">New line</span><span class="new">'+esc(c.data.item)+' × '+esc(c.data.qty)+'</span>'+(!pend&&c.final?'<span>→ '+esc(c.final)+'</span>':'')+
           (pend && c.suggest!==undefined && c.suggest!==''?'<span class="meta">last price '+esc(c.suggest)+'</span>':'')+'</div>'+
-          (pend?'<div class="acts"><button class="good" data-line="'+esc(c.id)+'">Price &amp; approve</button><button class="danger" data-rj="'+esc(c.id)+'">Reject</button></div>':'')+'</div>');
-        return;
+          (pend?'<div class="acts"><button class="btn sm good" data-line="'+esc(c.id)+'">Price &amp; approve</button><button class="btn sm bad" data-rj="'+esc(c.id)+'">Reject</button></div>':''));
+      } else {
+        h.push('<div class="chg"><span class="old">'+esc(c.before||'empty')+'</span>→<span class="new">'+esc(c.asked)+'</span>'+
+          (!pend && c.final && c.final!==c.asked?'<span>set to <b>'+esc(c.final)+'</b></span>':'')+'</div>'+
+          (pend && c.current!==undefined && c.current!==c.before ? '<div class="note" style="margin-bottom:10px">Heads up: this box now shows "'+esc(c.current)+'". It changed since they asked.</div>':'')+
+          (!pend && c.note ? '<div class="meta">'+esc(c.note)+'</div>':'')+
+          (pend?'<div class="acts"><button class="btn sm good" data-ap="'+esc(c.id)+'">Approve</button><button class="btn sm" data-fix="'+esc(c.id)+'">Fix</button><button class="btn sm bad" data-rj="'+esc(c.id)+'">Reject</button></div>':''));
       }
-      h.push('<div class="item"><div class="top"><span><span class="where">'+esc(c.who)+'</span> · <a href="#" data-go="'+esc(c.tab)+'|'+esc(c.cell)+'">'+esc(c.tab)+' '+esc(c.cell)+'</a></span>'+
-        '<span class="meta">'+esc(c.when)+(pend?'':' · <span class="pill '+esc(st.split(' ')[0])+'">'+esc(st)+'</span>')+'</span></div>'+
-        '<div class="chg"><span class="old">'+esc(c.before||'empty')+'</span>→<span class="new">'+esc(c.asked)+'</span>'+
-        (!pend && c.final && c.final!==c.asked?'<span>set to <b>'+esc(c.final)+'</b></span>':'')+'</div>'+
-        (pend && c.current!==c.before ? '<div class="note">Heads up: this cell now shows "'+esc(c.current)+'", it changed since they asked.</div>':'')+
-        (!pend && c.note ? '<div class="meta">'+esc(c.note)+'</div>':'')+
-        (pend?'<div class="acts"><button class="good" data-ap="'+esc(c.id)+'">Approve</button><button data-fix="'+esc(c.id)+'">Fix &amp; approve</button><button class="danger" data-rj="'+esc(c.id)+'">Reject</button></div>':'')+
-        '</div>');
+      h.push('</div>');
     });
     var L=$('changesList'); L.innerHTML=h.join('');
     L.querySelectorAll('[data-m]').forEach(function(b){ b.onclick=function(){ S.changesMode=b.getAttribute('data-m'); loadChanges(); }; });
-    L.querySelector('[data-x=back]').onclick=function(){ setView('grid'); reloadTab(); };
     var byId={}; list.forEach(function(c){ byId[c.id]=c; });
-    var after=function(msg){ toast(msg); refreshMe(); loadChanges(); };
-    L.querySelectorAll('[data-ap]').forEach(function(b){ b.onclick=function(){ b.disabled=true; call('apiReview', S.token, b.getAttribute('data-ap'), 'approve').then(function(){ after('Approved'); }).catch(function(e){ b.disabled=false; toast(e.message); }); }; });
-    L.querySelectorAll('[data-line]').forEach(function(b){ b.onclick=function(){ lineDialog(byId[b.getAttribute('data-line')], after); }; });
-    L.querySelectorAll('[data-fix]').forEach(function(b){ b.onclick=function(){ fixDialog(byId[b.getAttribute('data-fix')], after); }; });
-    L.querySelectorAll('[data-rj]').forEach(function(b){ b.onclick=function(){ rejectDialog(byId[b.getAttribute('data-rj')], after); }; });
+    L.querySelectorAll('[data-ap]').forEach(function(b){ b.onclick=function(){ var c=byId[b.getAttribute('data-ap')]; markDone(c); toast('Approved'); enqueue('apiReview',[S.token,c.id,'approve'],null,function(){ loadChanges(); }); }; });
+    L.querySelectorAll('[data-line]').forEach(function(b){ b.onclick=function(){ lineDialog(byId[b.getAttribute('data-line')]); }; });
+    L.querySelectorAll('[data-fix]').forEach(function(b){ b.onclick=function(){ fixDialog(byId[b.getAttribute('data-fix')]); }; });
+    L.querySelectorAll('[data-rj]').forEach(function(b){ b.onclick=function(){ rejectDialog(byId[b.getAttribute('data-rj')]); }; });
     L.querySelectorAll('[data-go]').forEach(function(a){ a.onclick=function(e){ e.preventDefault(); var p=a.getAttribute('data-go').split('|'); openTab(p[0]).then(function(){ var x=parseA1(p[1]||''); if(x) select(x.r,x.c); }); }; });
-    var all=$('apAll'); if(all) all.onclick=function(){ all.disabled=true; call('apiApproveAll', S.token, list.map(function(c){return c.id;})).then(function(r){ after('Approved '+r.done+(r.failed.length?' ('+r.failed.length+' failed)':'')); }).catch(function(e){ all.disabled=false; toast(e.message); }); };
+    var all=$('apAll'); if(all) all.onclick=function(){
+      var ids=list.map(function(c){return c.id;}); list.forEach(markDone); all.remove(); toast('Approving '+ids.length+'…');
+      enqueue('apiApproveAll',[S.token, ids], function(r){ if(r.failed&&r.failed.length) toast(r.failed.length+' could not be approved'); refreshMe(); }, function(){ loadChanges(); });
+    };
   }
-  function fixDialog(c, after){
-    modal('<h3>Fix '+esc(c.tab)+' '+esc(c.cell)+'</h3><div class="sub">'+esc(c.who)+' asked for <b>'+esc(c.asked)+'</b>. Type the right value and it will be saved.</div>'+
-      '<input id="fxVal" autocomplete="off"><input id="fxNote" placeholder="Note for them (optional)" style="margin-top:8px"><div class="err" id="fxErr"></div>'+
-      '<div class="row"><button data-x="close">Cancel</button><button class="primary" data-x="ok">Save &amp; approve</button></div>', function(m){
-        var i=m.querySelector('#fxVal'); i.value=c.asked; setTimeout(function(){i.focus(); i.select();},30);
+  function fixDialog(c){
+    modal('<h3>Fix '+esc(c.tab)+' '+esc(c.cell)+'</h3><div class="sub">'+esc(c.who)+' asked for <b>'+esc(c.asked)+'</b>. Type the right value and it\'s saved.</div>'+
+      '<input class="inp" id="fxVal" autocomplete="off" enterkeyhint="done"><input class="inp" id="fxNote" placeholder="Note for them (optional)" style="margin-top:8px">'+
+      '<div class="row"><button class="btn" data-x="close">Cancel</button><button class="btn blue" data-x="ok">Save &amp; approve</button></div>', function(m){
+        var i=m.querySelector('#fxVal'); i.value=c.asked; i.focus(); i.select();
         m.querySelector('[data-x=close]').onclick=closeModal;
-        m.querySelector('[data-x=ok]').onclick=function(){ var b=this; b.disabled=true;
-          call('apiReview', S.token, c.id, 'approve', i.value, m.querySelector('#fxNote').value).then(function(){ closeModal(); after('Fixed and approved'); }).catch(function(e){ b.disabled=false; m.querySelector('#fxErr').textContent=e.message; }); };
-      });
-  }
-  function rejectDialog(c, after){
-    modal('<h3>Reject change?</h3><div class="sub">'+esc(c.who)+' wanted '+esc(c.tab)+' '+esc(c.cell)+' to be <b>'+esc(c.asked)+'</b>. The sheet stays as it is.</div>'+
-      '<input id="rjNote" placeholder="Reason (optional, they will see it)"><div class="err" id="rjErr"></div>'+
-      '<div class="row"><button data-x="close">Cancel</button><button class="primary" style="background:var(--bad);border-color:var(--bad)" data-x="ok">Reject</button></div>', function(m){
-        m.querySelector('[data-x=close]').onclick=closeModal;
-        m.querySelector('[data-x=ok]').onclick=function(){ var b=this; b.disabled=true;
-          call('apiReview', S.token, c.id, 'reject', null, m.querySelector('#rjNote').value).then(function(){ closeModal(); after('Rejected'); }).catch(function(e){ b.disabled=false; m.querySelector('#rjErr').textContent=e.message; }); };
+        var go=function(){ var v=i.value, note=m.querySelector('#fxNote').value; closeModal(); markDone(c); toast('Fixed and approved'); enqueue('apiReview',[S.token,c.id,'approve',v,note],null,function(){ loadChanges(); }); };
+        m.querySelector('[data-x=ok]').onclick=go;
+        i.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } });
       });
   }
 
   /* ---------- admin: people ---------- */
   var PEOPLE=null;
   function loadPeople(){
-    $('peopleList').innerHTML='<div class="empty">Loading…</div>';
+    $('peopleList').innerHTML='<div class="lhead"><h2>People</h2></div>'+skeleton();
     return call('apiPeople', S.token).then(function(r){ PEOPLE=r; renderPeople(); }).catch(function(e){ $('peopleList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
   }
   function renderPeople(){
-    var h=['<div class="seg"><h3 style="margin:0;flex:1">People</h3><button class="primary" id="addP">+ Add person</button><button data-x="back">Back to sheet</button></div>',
-      '<div class="note">Each person signs in with their name and password and only sees the tabs you tick. Passwords are stored scrambled, so nobody (not even you) can read them back. If someone forgets theirs, tap Edit and make a new one.</div>'];
+    var h=['<div class="lhead"><h2>People</h2><button class="btn sm primary" id="addP">'+I('plus',16)+'Add person</button></div>',
+      '<div class="note" style="margin-bottom:14px">Everyone signs in with their name and password and only sees the tabs you tick. Passwords are stored scrambled, so nobody can read them back, not even you. If someone forgets theirs, tap them and make a new one.</div>'];
     PEOPLE.people.forEach(function(p,i){
-      h.push('<div class="item"><div class="top"><span class="where">'+esc(p.name)+(p.admin?' <span class="pill Approved">admin</span>':'')+'</span>'+
-        '<span class="acts"><button data-ed="'+i+'">Edit</button></span></div>'+
-        '<div class="meta" style="margin-top:4px">Sees: '+esc(p.admin||p.tabs.indexOf('*')>=0?'everything':(p.tabs.join(', ')||'nothing yet'))+'</div></div>');
+      h.push('<div class="card" data-ed="'+i+'" style="cursor:pointer"><div class="top2"><span class="who">'+esc(p.name)+'</span>'+(p.admin?'<span class="pill Approved">admin</span>':'')+'</div>'+
+        '<div class="meta" style="margin-top:4px">Sees '+esc(p.admin||p.tabs.indexOf('*')>=0?'everything':(p.tabs.join(', ')||'nothing yet'))+'</div></div>');
     });
     var L=$('peopleList'); L.innerHTML=h.join('');
-    L.querySelector('[data-x=back]').onclick=function(){ setView('grid'); };
     $('addP').onclick=function(){ personDialog({name:'',tabs:[],admin:false}); };
     L.querySelectorAll('[data-ed]').forEach(function(b){ b.onclick=function(){ personDialog(PEOPLE.people[+b.getAttribute('data-ed')]); }; });
   }
   function showPassword(name, pw){
     modal('<h3>'+esc(name)+'\'s password</h3><div class="sub">Copy it now and send it to them privately. It won\'t be shown again.</div>'+
       '<div class="pwbox" id="pwShow">'+esc(pw)+'</div>'+
-      '<div class="row"><button data-x="copy">Copy</button><button class="primary" data-x="close">Done</button></div>', function(m){
+      '<div class="row"><button class="btn" data-x="copy">Copy</button><button class="btn primary" data-x="close">Done</button></div>', function(m){
         m.querySelector('[data-x=close]').onclick=function(){ closeModal(); loadPeople(); };
         m.querySelector('[data-x=copy]').onclick=function(){
           var b=this, done=function(){ b.textContent='Copied'; };
@@ -581,37 +858,39 @@
   }
   function personDialog(p){
     var tabs=PEOPLE.tabs, has=function(t){ return p.tabs.some(function(x){return x.toLowerCase()===t.toLowerCase();}); };
-    modal('<h3>'+(p.row?'Edit '+esc(p.name):'Add person')+'</h3><div class="sub">'+(p.row?'Change what they see, or give them a new password.':'A long, random password is made for them when you save.')+'</div>'+
-      '<div class="field"><label>Name they sign in with</label><input id="pName"></div>'+
-      (p.row?'<div class="field"><label><input type="checkbox" id="pReset" style="width:auto"> Make a new password (their old one stops working)</label></div>':'')+
-      '<div class="field"><label><input type="checkbox" id="pAdm" style="width:auto"> Admin (sees everything, approves changes)</label></div>'+
-      '<div class="field" id="pTabsF"><label>Tabs they can see</label><div class="checks">'+
+    modal('<h3>'+(p.row?esc(p.name):'Add person')+'</h3><div class="sub">'+(p.row?'Change what they see, or give them a new password.':'A long, random password is made for them when you save.')+'</div>'+
+      '<div class="field"><label class="lbl">Name they sign in with</label><input class="inp" id="pName" autocomplete="off"></div>'+
+      (p.row?'<label class="tick"><input type="checkbox" id="pReset"> Make a new password (their old one stops working)</label>':'')+
+      '<label class="tick"><input type="checkbox" id="pAdm"> Admin (sees everything, approves changes)</label>'+
+      '<div class="field" id="pTabsF" style="margin-top:8px"><label class="lbl">Tabs they can see</label><div class="checks">'+
         tabs.map(function(t,i){ return '<label><input type="checkbox" data-t="'+i+'"'+(has(t)?' checked':'')+'>'+esc(t)+'</label>'; }).join('')+'</div></div>'+
       '<div class="err" id="pErr"></div>'+
-      '<div class="row">'+(p.row?'<button class="danger" data-x="del">Remove</button>':'')+'<button data-x="close">Cancel</button><button class="primary" data-x="ok">Save</button></div>', function(m){
+      '<div class="row">'+(p.row?'<button class="btn bad" data-x="del">Remove</button>':'')+'<button class="btn" data-x="close">Cancel</button><button class="btn primary" data-x="ok">Save</button></div>', function(m){
         m.querySelector('#pName').value=p.name; m.querySelector('#pAdm').checked=!!p.admin;
         var syncAdm=function(){ m.querySelector('#pTabsF').style.display=m.querySelector('#pAdm').checked?'none':''; }; syncAdm();
         m.querySelector('#pAdm').onchange=syncAdm;
         m.querySelector('[data-x=close]').onclick=closeModal;
         var err=function(e){ m.querySelector('#pErr').textContent=e.message; };
         var del=m.querySelector('[data-x=del]'); if(del) del.onclick=function(){
-          if(del.getAttribute('data-sure')){ call('apiDeletePerson', S.token, p.row).then(function(){ closeModal(); toast('Removed'); loadPeople(); }).catch(err); }
-          else { del.setAttribute('data-sure','1'); del.textContent='Tap again to remove'; }
+          if(del.getAttribute('data-sure')){ del.disabled=true; call('apiDeletePerson', S.token, p.row).then(function(){ closeModal(); toast('Removed'); loadPeople(); }).catch(function(e){ del.disabled=false; err(e); }); }
+          else { del.setAttribute('data-sure','1'); del.textContent='Tap again'; }
         };
         m.querySelector('[data-x=ok]').onclick=function(){ var b=this;
           var chosen=[]; m.querySelectorAll('[data-t]').forEach(function(x){ if(x.checked) chosen.push(tabs[+x.getAttribute('data-t')]); });
           var adm=m.querySelector('#pAdm').checked, rs=m.querySelector('#pReset');
-          b.disabled=true;
+          b.disabled=true; b.textContent='Saving…';
           call('apiSavePerson', S.token, {row:p.row||null, name:m.querySelector('#pName').value, tabs: adm?['*']:chosen, admin:adm, newPassword: (rs&&rs.checked)?'auto':''})
             .then(function(r){ if(r.password) showPassword(r.name, r.password); else { closeModal(); toast('Saved'); loadPeople(); } })
-            .catch(function(e){ b.disabled=false; err(e); });
+            .catch(function(e){ b.disabled=false; b.textContent='Save'; err(e); });
         };
       });
   }
 
-  /* ---------- boot ---------- */
-  if(S.token){ call('apiMe', S.token).then(start).catch(function(){ showLogin(); }); }
-  else showLogin();
+  /* ---------- start ---------- */
+  if(S.token){
+    $('app').classList.remove('hidden'); $('gridHost').innerHTML=skeleton(); $('fbar').classList.add('hidden');
+    call('apiBoot', S.token, localStorage.getItem('ssp_tab')||'').then(function(r){ start(r.me, r.tab); }).catch(function(){ if(S.token) showLogin(); });
+  } else showLogin();
 })();
 </script>
 </body>
