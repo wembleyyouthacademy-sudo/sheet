@@ -489,6 +489,23 @@
   }
   function refreshMe(){ return call('apiMe', S.token).then(function(me){ S.me=me; updateBadge(); }).catch(function(){}); }
 
+  // keep up with other people's changes: check when the page is opened again, and for the admin, once a minute while it's open
+  var lastCheck=Date.now();
+  function catchUp(auto){
+    if(document.hidden || !S.me || Q.length || Date.now()-lastCheck<20000) return;
+    lastCheck=Date.now();
+    if(!S.me.admin){ if(auto!==true && S.tab) reloadTab(true); return; }
+    var before=S.me.pending||0;
+    refreshMe().then(function(){
+      if(!S.me) return;
+      var n=S.me.pending||0;
+      if(n>before) toast((n-before)+' new change'+(n-before>1?'s':'')+' waiting for you');
+      if(n!==before){ if(S.view==='changes' && S.changesMode==='pending' && !$('modalHost').firstChild) loadChanges(); if(S.tab) reloadTab(true); }
+    });
+  }
+  document.addEventListener('visibilitychange', catchUp);
+  setInterval(function(){ catchUp(true); }, 60000);
+
   /* ---------- views + navigation ---------- */
   function setView(v){
     S.view=v;
@@ -886,7 +903,9 @@
     renderGrid(); if(S.sel) select(S.sel.r,S.sel.c,true,true);
     var gr=$('gridHost').querySelector('tr[data-line="'+g.id+'"]'); if(gr){ var v=$('gridView'); if(gr.offsetTop<v.scrollTop+30||gr.offsetTop>v.scrollTop+v.clientHeight-60) v.scrollTop=gr.offsetTop-v.clientHeight*0.5; }
     toast(S.me.admin?'Adding…':'Sent. It stays yellow until it\'s approved.');
-    enqueue('apiAddLine', [S.token, tab, item, qty], function(res){
+    // the id lets the server ignore a repeat if the connection drops and this is sent again
+    var rid=Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function(b){ return ('0'+b.toString(16)).slice(-2); }).join('');
+    enqueue('apiAddLine', [S.token, tab, item, qty, rid], function(res){
       if(res.id) g.id=res.id;
       if(S.me.admin){ if(!Q.length && S.tab===tab) reloadTab(true); }
       else if(S.tab===tab){ renderGrid(); if(S.sel) select(S.sel.r,S.sel.c,true,true); }
